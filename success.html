@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เช็กชื่อสำเร็จ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f7f8;
+    --ink: #12303a;
+    --muted: #6b7f86;
+    --brand: #0f7a68;
+    --brand-dark: #0b6354;
+    --line: #dbe5e8;
+    --card: #ffffff;
+    --note-bg: #e3f2ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans Thai", system-ui, sans-serif;
+    background: #e8eef0;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+  .screen {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    min-height: 100vh;
+    background: var(--bg);
+    padding: 26px 20px 100px;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 20px 16px 22px;
+    background: var(--note-bg);
+    border-radius: 16px;
+    margin-bottom: 16px;
+  }
+  .hero small {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brand-dark);
+    margin-bottom: 8px;
+  }
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--brand-dark);
+    margin-bottom: 8px;
+  }
+  .hero p { font-size: 13px; line-height: 1.6; color: #3d5b63; }
+
+  .detail {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(18,48,58,.08);
+  }
+  .detail h2 { font-size: 20px; line-height: 1.4; font-weight: 700; margin-bottom: 8px; }
+  .detail .meta { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .status {
+    padding: 10px 12px;
+    background: var(--note-bg);
+    color: var(--brand-dark);
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+  dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 13px;
+    border-bottom: 1px solid #eef3f4;
+  }
+  dt { color: var(--muted); }
+  dd { font-weight: 700; text-align: right; }
+  .verified {
+    margin-top: 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--brand);
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 50px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .15s;
+  }
+  .btn-primary { color: #fff; background: var(--brand); border: none; margin-bottom: 10px; }
+  .btn-primary:hover { background: var(--brand-dark); }
+  .btn-secondary { color: var(--brand); background: var(--card); border: 1px solid var(--line); }
+  .btn-secondary:hover { background: #f6fafa; }
+  .btn:focus-visible, .nav a:focus-visible {
+    outline: 3px solid rgba(15,122,104,.4);
+    outline-offset: 2px;
+  }
+  .note {
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+
+  .nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    justify-content: space-around;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    padding: 10px 8px 14px;
+  }
+  .nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    flex: 1;
+  }
+  .nav svg { width: 24px; height: 24px; }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <section class="hero" role="status">
+      <small>บันทึกการเข้าเรียนแล้ว</small>
+      <h1>เช็กชื่อสำเร็จ!</h1>
+      <p>คุณเข้าเรียนตรงเวลา<br>พบกันในห้องเรียนได้เลย</p>
+    </section>
+
+    <section class="detail">
+      <h2>การออกแบบประสบการณ์<br>ผู้ใช้งาน</h2>
+      <p class="meta">UX201 • กลุ่มเรียน 01 • ห้อง A-402</p>
+      <div class="status">สถานะ: เข้าเรียน</div>
+      <dl>
+        <div><dt>วันที่</dt><dd>24 พ.ย. 2569</dd></div>
+        <div><dt>เวลาที่บันทึก</dt><dd>09:05:28 น.</dd></div>
+        <div><dt>ช่วงเช็กชื่อ</dt><dd>09:00–09:10 น.</dd></div>
+        <div><dt>ระยะจากห้องเรียน</dt><dd>38 ม. / รัศมี 100 ม.</dd></div>
+      </dl>
+      <p class="verified">ยืนยันตำแหน่งอยู่ในรัศมีที่ผู้สอนกำหนด</p>
+    </section>
+
+    <a class="btn btn-primary" href="#">ดูประวัติการเข้าเรียน</a>
+    <a class="btn btn-secondary" href="home.html">กลับหน้าหลัก</a>
+    <p class="note">รายการนี้ถูกบันทึกในประวัติของคุณแล้ว<br>ไม่จำเป็นต้องสแกนซ้ำ</p>
+
+    <nav class="nav" aria-label="เมนูหลัก">
+      <a href="home.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        หน้าหลัก
+      </a>
+      <a href="scan.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01" stroke-width="2.6"/></svg>
+        สแกน QR
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+        ประวัติ
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        บัญชี
+      </a>
+    </nav>
+  </main>
+</body>
+</html>

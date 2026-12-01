@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ประวัติการเข้าเรียน</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f7f8;
+    --ink: #12303a;
+    --muted: #6b7f86;
+    --brand: #0f7a68;
+    --brand-dark: #0b6354;
+    --line: #dbe5e8;
+    --card: #ffffff;
+    --dark: #123941;
+    --ok-bg: #dff1ea;
+    --ok-ink: #0b6354;
+    --late-bg: #fde8cf;
+    --late-ink: #a35a0c;
+    --abs-bg: #fbe0da;
+    --abs-ink: #b5432f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans Thai", system-ui, sans-serif;
+    background: #e8eef0;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+  .screen {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    min-height: 100vh;
+    background: var(--bg);
+    padding: 26px 20px 100px;
+  }
+  h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+  .sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+
+  .summary {
+    background: var(--dark);
+    color: #fff;
+    border-radius: 18px;
+    padding: 18px 18px 16px;
+    margin-bottom: 14px;
+  }
+  .summary-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .summary-top b { font-size: 38px; line-height: 1.2; font-weight: 700; }
+  .summary-top p { font-size: 11px; line-height: 1.6; text-align: right; color: #a9c4ca; }
+  .counts { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .counts b { display: block; font-size: 24px; line-height: 1.3; }
+  .counts span { font-size: 11px; color: #a9c4ca; }
+  .c-ok { color: #7fe0c8; }
+  .c-late { color: #f5b45a; }
+  .c-abs { color: #f2a08f; }
+
+  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .select {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .select::after {
+    content: "";
+    margin-left: 8px;
+    border: 4px solid transparent;
+    border-top-color: var(--muted);
+    transform: translateY(2px);
+  }
+  .select:focus-visible, .btn:focus-visible, .nav a:focus-visible {
+    outline: 3px solid rgba(15,122,104,.4);
+    outline-offset: 2px;
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .section-head h2 { font-size: 16px; font-weight: 700; }
+  .section-head span { font-size: 11px; color: var(--muted); }
+
+  .list { list-style: none; display: grid; gap: 12px; margin-bottom: 14px; }
+  .item {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(18,48,58,.06);
+  }
+  .item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .item-top time { font-size: 12px; color: var(--muted); }
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+  .tag-ok { background: var(--ok-bg); color: var(--ok-ink); }
+  .tag-late { background: var(--late-bg); color: var(--late-ink); }
+  .tag-abs { background: var(--abs-bg); color: var(--abs-ink); }
+  .item h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .item p { font-size: 11.5px; color: var(--muted); }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 46px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--brand);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .btn:hover { background: #f6fafa; }
+  .note {
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-top: 14px;
+  }
+
+  .nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    justify-content: space-around;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    padding: 10px 8px 14px;
+  }
+  .nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    flex: 1;
+  }
+  .nav a.active { color: var(--brand); font-weight: 700; }
+  .nav svg { width: 24px; height: 24px; }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <h1>ประวัติการเข้าเรียน</h1>
+    <p class="sub">ภาคเรียนที่ 2/2569 • อัปเดตล่าสุดวันนี้</p>
+
+    <section class="summary" aria-label="สรุปการเข้าเรียน">
+      <div class="summary-top">
+        <b>92%</b>
+        <p>เข้าเรียน 23 / 25 คาบ<br>รวมคาบที่มาสาย</p>
+      </div>
+      <div class="counts">
+        <div><b class="c-ok">21</b><span>ตรงเวลา</span></div>
+        <div><b class="c-late">2</b><span>สาย</span></div>
+        <div><b class="c-abs">2</b><span>ขาดเรียน</span></div>
+      </div>
+    </section>
+
+    <div class="filters">
+      <button class="select" type="button">ทุกวิชา</button>
+      <button class="select" type="button">พ.ย. 2569</button>
+    </div>
+
+    <div class="section-head">
+      <h2>รายการล่าสุด</h2>
+      <span>จากทั้งหมด 25 คาบ</span>
+    </div>
+
+    <ul class="list">
+      <li class="item">
+        <div class="item-top">
+          <time datetime="2026-11-24">24 พ.ย. 2569</time>
+          <span class="tag tag-ok">เข้าเรียน</span>
+        </div>
+        <h3>การออกแบบประสบการณ์ผู้ใช้งาน</h3>
+        <p>UX201 • 09:05 น. • ห้อง A-402</p>
+      </li>
+      <li class="item">
+        <div class="item-top">
+          <time datetime="2026-11-23">23 พ.ย. 2569</time>
+          <span class="tag tag-late">สาย</span>
+        </div>
+        <h3>การเขียนโปรแกรมบนเว็บ</h3>
+        <p>CS204 • 13:12 น. • ห้อง B-305</p>
+      </li>
+      <li class="item">
+        <div class="item-top">
+          <time datetime="2026-11-20">20 พ.ย. 2569</time>
+          <span class="tag tag-abs">ขาดเรียน</span>
+        </div>
+        <h3>การออกแบบประสบการณ์ผู้ใช้งาน</h3>
+        <p>UX201 • ไม่มีการเช็กชื่อ • ห้อง A-402</p>
+      </li>
+    </ul>
+
+    <button class="btn" type="button">ดูรายการก่อนหน้า</button>
+    <p class="note">แสดง 3 รายการล่าสุดจากทั้งหมด 25 คาบ<br>หากข้อมูลไม่ถูกต้อง กรุณาติดต่อผู้สอน</p>
+
+    <nav class="nav" aria-label="เมนูหลัก">
+      <a href="home.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        หน้าหลัก
+      </a>
+      <a href="scan.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01" stroke-width="2.6"/></svg>
+        สแกน QR
+      </a>
+      <a href="#" class="active" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+        ประวัติ
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        บัญชี
+      </a>
+    </nav>
+  </main>
+</body>
+</html>

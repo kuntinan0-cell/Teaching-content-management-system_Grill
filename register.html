@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สร้างบัญชีนักศึกษา</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f3f7f8;
+    --ink: #12303a;
+    --muted: #6b7f86;
+    --brand: #0f7a68;
+    --brand-dark: #0b6354;
+    --line: #dbe5e8;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans Thai", system-ui, sans-serif;
+    background: #e8eef0;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+  .screen {
+    width: 100%;
+    max-width: 420px;
+    min-height: 100vh;
+    background: var(--bg);
+    padding: 28px 22px 32px;
+    display: flex;
+    flex-direction: column;
+  }
+  .back {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--brand);
+    text-decoration: none;
+    margin-bottom: 20px;
+  }
+  .back svg { width: 14px; height: 14px; }
+  h1 {
+    font-size: 26px;
+    line-height: 1.35;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 22px;
+  }
+  .field { margin-bottom: 16px; }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  input[type="text"], input[type="email"], input[type="password"] {
+    width: 100%;
+    height: 50px;
+    padding: 0 16px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input::placeholder { color: #9aa9ae; }
+  input:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(15,122,104,.18);
+  }
+  .consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 6px 0 20px;
+    cursor: pointer;
+  }
+  .consent input {
+    appearance: none;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    background: var(--card);
+    border: 1px solid #c3d1d5;
+    border-radius: 5px;
+    cursor: pointer;
+    display: grid;
+    place-content: center;
+  }
+  .consent input:checked {
+    background: var(--brand);
+    border-color: var(--brand);
+  }
+  .consent input:checked::after {
+    content: "";
+    width: 5px;
+    height: 10px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
+  .consent input:focus-visible {
+    outline: 3px solid rgba(15,122,104,.4);
+    outline-offset: 2px;
+  }
+  .btn {
+    width: 100%;
+    height: 50px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--brand);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn:hover { background: var(--brand-dark); }
+  .btn:focus-visible, .back:focus-visible {
+    outline: 3px solid rgba(15,122,104,.4);
+    outline-offset: 2px;
+  }
+  .spacer { flex: 1; min-height: 24px; }
+  .home-bar {
+    width: 110px;
+    height: 4px;
+    background: var(--ink);
+    border-radius: 2px;
+    margin: 0 auto;
+    opacity: .85;
+  }
+</style>
+</head>
+<body>
+  <main class="screen">
+    <a class="back" href="login.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      กลับไปเข้าสู่ระบบ
+    </a>
+
+    <h1>สร้างบัญชีนักศึกษา</h1>
+    <p class="sub">พร้อมเข้าเรียน เริ่มจากข้อมูลของคุณ</p>
+
+    <form onsubmit="event.preventDefault()">
+      <div class="field">
+        <label for="name">ชื่อ–นามสกุล</label>
+        <input id="name" type="text" placeholder="ชื่อและนามสกุลจริง" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="sid">รหัสนักศึกษา</label>
+        <input id="sid" type="text" inputmode="numeric" placeholder="เช่น 67010001">
+      </div>
+      <div class="field">
+        <label for="email">อีเมลมหาวิทยาลัย</label>
+        <input id="email" type="email" placeholder="student@university.ac.th" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="password">รหัสผ่าน</label>
+        <input id="password" type="password" placeholder="อย่างน้อย 8 ตัวอักษร" minlength="8" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label for="confirm">ยืนยันรหัสผ่าน</label>
+        <input id="confirm" type="password" placeholder="กรอกรหัสผ่านอีกครั้ง" autocomplete="new-password">
+      </div>
+
+      <label class="consent">
+        <input type="checkbox" required>
+        <span>ฉันยอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัว</span>
+      </label>
+
+      <button class="btn" type="submit">สมัครสมาชิก</button>
+    </form>
+
+    <div class="spacer"></div>
+    <div class="home-bar"></div>
+  </main>
+</body>
+</html>
