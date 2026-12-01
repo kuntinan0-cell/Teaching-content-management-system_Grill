@@ -209,18 +209,6 @@
     outline-offset: 2px;
   }
 </style>
-<script>
-  // ต้องล็อกอินก่อนจึงจะเข้าหน้านี้ได้
-  (function () {
-    let ok = false;
-    try {
-      const email = sessionStorage.getItem("currentUser");
-      const accounts = JSON.parse(localStorage.getItem("accounts")) || {};
-      ok = !!(email && accounts[email]);
-    } catch (_) {}
-    if (!ok) location.replace("login.html");
-  })();
-</script>
 </head>
 <body>
   <main class="screen">
@@ -238,7 +226,7 @@
       <b id="timer">04:32</b>
     </div>
 
-    <div class="camera" id="camera" role="button" tabindex="0" aria-label="กล้องพร้อมสแกน QR Code (แตะเพื่อจำลองการสแกนสำเร็จ)" style="cursor:pointer">
+    <div class="camera" role="link" tabindex="0" aria-label="กล้องพร้อมสแกน QR Code (กดเพื่อจำลองการสแกนสำเร็จ)" onclick="location.href='success.html'" onkeydown="if(event.key==='Enter')location.href='success.html'" style="cursor:pointer">
       <span class="ready">กล้องพร้อมสแกน</span>
       <div class="frame"><i></i><i></i><i></i><i></i></div>
       <div class="scanline"></div>
@@ -265,7 +253,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
         หน้าหลัก
       </a>
-      <a href="#" class="active" aria-current="page">
+      <a href="scan.html" class="active" aria-current="page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01" stroke-width="2.6"/></svg>
         สแกน QR
       </a>
@@ -273,7 +261,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
         ประวัติ
       </a>
-      <a href="login.html" onclick="sessionStorage.removeItem('currentUser')">
+      <a href="#">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
         บัญชี
       </a>
@@ -281,11 +269,6 @@
   </main>
 
   <script>
-    // จำลองการสแกนสำเร็จ: แตะหรือกด Enter ที่กล้อง แล้วไปหน้าเช็กชื่อสำเร็จ
-    const cam = document.getElementById("camera");
-    const done = () => { location.href = "success.html"; };
-    cam.addEventListener("click", done);
-    cam.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); done(); } });
     // นับถอยหลังจาก 04:32
     let left = 4 * 60 + 32;
     const el = document.getElementById("timer");

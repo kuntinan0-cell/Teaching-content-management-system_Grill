@@ -148,6 +148,17 @@
     padding: 0;
     opacity: .85;
   }
+  .error, .notice {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+  .error { color: #b5432f; background: #fbe0da; }
+  .notice { color: var(--brand-dark); background: #e3f2ee; }
+  .error[hidden], .notice[hidden] { display: none; }
   .spacer { flex: 1; min-height: 24px; }
 </style>
 </head>
@@ -164,7 +175,9 @@
     <h1>ทุกคาบเรียน<br>เริ่มต้นได้ในสแกนเดียว</h1>
     <p class="sub">เช็กชื่อได้ง่าย พร้อมดูการเข้าเรียนของคุณ<br>ได้ทุกที่ ในทีเดียว</p>
 
-    <form onsubmit="event.preventDefault(); location.href='home.html'" style="display:flex;flex-direction:column;">
+    <p class="notice" id="notice" role="status" hidden>สมัครสมาชิกสำเร็จ! กรุณาเข้าสู่ระบบ</p>
+
+    <form id="loginForm" novalidate style="display:flex;flex-direction:column;">
       <div class="field">
         <label for="email">อีเมลมหาวิทยาลัย</label>
         <input id="email" type="email" placeholder="student@university.ac.th" autocomplete="email">
@@ -173,12 +186,13 @@
         <label for="password">รหัสผ่าน</label>
         <input id="password" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password">
       </div>
+      <p class="error" id="err" role="alert" hidden></p>
       <a class="forgot" href="#">ลืมรหัสผ่าน?</a>
       <button class="btn btn-primary" type="submit">เข้าสู่ระบบ</button>
     </form>
 
     <p class="no-account">ยังไม่มีบัญชีใช่ไหม?</p>
-    <a class="btn btn-secondary" href="register.html">สมัครสมาชิก</a>
+    <a class="btn btn-secondary" href="register (1).html">สมัครสมาชิก</a>
 
     <div class="privacy">
       <strong>ความเป็นส่วนตัวก่อน</strong>
@@ -188,5 +202,33 @@
     <div class="spacer"></div>
     <div class="home-bar"></div>
   </main>
+  <script>
+    const form = document.getElementById("loginForm");
+    const err = document.getElementById("err");
+    const show = (msg) => { err.textContent = msg; err.hidden = false; };
+
+    if (new URLSearchParams(location.search).get("registered") === "1") {
+      document.getElementById("notice").hidden = false;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      err.hidden = true;
+
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+      if (!email || !password) return show("กรุณากรอกอีเมลและรหัสผ่าน");
+
+      let accounts = {};
+      try { accounts = JSON.parse(localStorage.getItem("accounts")) || {}; } catch (_) {}
+
+      const user = accounts[email];
+      if (!user) return show("ไม่พบบัญชีนี้ กรุณาสมัครสมาชิกก่อน");
+      if (user.password !== password) return show("รหัสผ่านไม่ถูกต้อง");
+
+      try { sessionStorage.setItem("currentUser", email); } catch (_) {}
+      location.href = "home.html";
+    });
+  </script>
 </body>
 </html>
