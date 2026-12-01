@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ประวัติการเข้าเรียน</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/history.css">
+</head>
+<body>
+  <main class="screen">
+    <h1>ประวัติการเข้าเรียน</h1>
+    <p class="sub">ภาคเรียนที่ 2/2569 • อัปเดตล่าสุดวันนี้</p>
+
+    <section class="summary" aria-label="สรุปการเข้าเรียน">
+      <div class="summary-top">
+        <b>92%</b>
+        <p>เข้าเรียน 23 / 25 คาบ<br>รวมคาบที่มาสาย</p>
+      </div>
+      <div class="counts">
+        <div><b class="c-ok">21</b><span>ตรงเวลา</span></div>
+        <div><b class="c-late">2</b><span>สาย</span></div>
+        <div><b class="c-abs">2</b><span>ขาดเรียน</span></div>
+      </div>
+    </section>
+
+    <div class="filters">
+      <button class="select" type="button">ทุกวิชา</button>
+      <button class="select" type="button">พ.ย. 2569</button>
+    </div>
+
+    <div class="section-head">
+      <h2>รายการล่าสุด</h2>
+      <span>จากทั้งหมด 25 คาบ</span>
+    </div>
+
+    <ul class="list">
+      <li class="item">
+        <div class="item-top">
+          <time datetime="2026-11-24">24 พ.ย. 2569</time>
+          <span class="tag tag-ok">เข้าเรียน</span>
+        </div>
+        <h3>การออกแบบประสบการณ์ผู้ใช้งาน</h3>
+        <p>UX201 • 09:05 น. • ห้อง A-402</p>
+      </li>
+      <li class="item">
+        <div class="item-top">
+          <time datetime="2026-11-23">23 พ.ย. 2569</time>
+          <span class="tag tag-late">สาย</span>
+        </div>
+        <h3>การเขียนโปรแกรมบนเว็บ</h3>
+        <p>CS204 • 13:12 น. • ห้อง B-305</p>
+      </li>
+      <li class="item">
+        <div class="item-top">
+          <time datetime="2026-11-20">20 พ.ย. 2569</time>
+          <span class="tag tag-abs">ขาดเรียน</span>
+        </div>
+        <h3>การออกแบบประสบการณ์ผู้ใช้งาน</h3>
+        <p>UX201 • ไม่มีการเช็กชื่อ • ห้อง A-402</p>
+      </li>
+    </ul>
+
+    <button class="btn" type="button">ดูรายการก่อนหน้า</button>
+    <p class="note">แสดง 3 รายการล่าสุดจากทั้งหมด 25 คาบ<br>หากข้อมูลไม่ถูกต้อง กรุณาติดต่อผู้สอน</p>
+
+    <nav class="nav" aria-label="เมนูหลัก">
+      <a href="home.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        หน้าหลัก
+      </a>
+      <a href="scan.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01" stroke-width="2.6"/></svg>
+        สแกน QR
+      </a>
+      <a href="history.html" class="active" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+        ประวัติ
+      </a>
+      <a href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        บัญชี
+      </a>
+    </nav>
+  </main>
+</body>
+</html>

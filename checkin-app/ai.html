@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ผู้ช่วย AI • เข้าเรียน Check-in</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/ai.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <b>เข้าเรียน • Check-in</b>
+        <small>ADMIN WORKSPACE</small>
+      </div>
+      <p class="menu-label">การจัดการ</p>
+      <nav aria-label="เมนูผู้ดูแลระบบ">
+        <ul class="menu">
+          <li><a href="admin.html"><span>01</span>ภาพรวมระบบ</a></li>
+          <li><a href="courses.html"><span>02</span>จัดการรายวิชา</a></li>
+          <li><a href="rooms.html"><span>03</span>จัดการห้องเรียน</a></li>
+          <li><a href="users.html"><span>04</span>จัดการผู้ใช้งาน</a></li>
+          <li><a href="qr.html"><span>05</span>สร้าง QR เช็กชื่อ</a></li>
+          <li><a href="report.html"><span>06</span>รายงานการเข้าเรียน</a></li>
+          <li><a href="ai.html" class="active" aria-current="page"><span>07</span>ผู้ช่วย AI</a></li>
+        </ul>
+      </nav>
+      <div class="role">
+        <b>สิทธิ์ผู้ดูแลระบบ</b>
+        จัดการข้อมูลรายวิชา<br>และนักศึกษาทั้งหมดได้
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <span class="term">ภาคเรียนที่ 2 / 2569</span>
+      <div class="user"><b>ผู้ดูแลระบบ</b>admin@university.ac.th</div>
+    </header>
+
+    <main class="content">
+      <p class="crumb">ระบบจัดการการเข้าเรียน / ผู้ช่วย AI</p>
+      <h1>ผู้ช่วย AI</h1>
+      <p class="sub">ถามเรื่องการเข้าเรียนเป็นภาษาไทย แล้วรับสรุปพร้อมแหล่งข้อมูลที่ตรวจสอบได้</p>
+
+      <div class="split">
+        <section class="card chat" aria-label="แชตกับผู้ช่วย AI">
+          <div class="chat-head">
+            <span class="ai-dot" aria-hidden="true">AI</span>
+            <div><b>ผู้ช่วยเช็กชื่อ</b><small>อ่านข้อมูลสรุปการเข้าเรียนของภาคเรียน 2/2569</small></div>
+          </div>
+
+          <div class="log" id="log" role="log" aria-live="polite">
+            <div class="msg ai">
+              <span class="ai-dot sm" aria-hidden="true">AI</span>
+              <div class="bubble">
+                สวัสดีครับ ผมช่วยสรุปการเข้าเรียน หาคนที่ควรติดตาม และพาไปยังหน้าที่ต้องใช้ได้<br>
+                ลองเลือกคำถามด้านล่าง หรือพิมพ์ถามได้เลย
+              </div>
+            </div>
+          </div>
+
+          <div class="chips" id="chips">
+            <button type="button" class="chip">ใครขาดเรียนในคาบล่าสุด</button>
+            <button type="button" class="chip">มีใครมาสายบ้าง</button>
+            <button type="button" class="chip">สรุปคาบเรียนวันนี้</button>
+            <button type="button" class="chip">สร้าง QR ทำอย่างไร</button>
+          </div>
+
+          <form class="composer" id="form" autocomplete="off">
+            <label class="sr" for="msg">พิมพ์คำถาม</label>
+            <input class="input" id="msg" type="text" placeholder="พิมพ์คำถาม เช่น ใครขาดเรียนบ้าง..." >
+            <button class="btn" type="submit">ส่ง</button>
+          </form>
+        </section>
+
+        <aside class="side">
+          <section class="card insights">
+            <h3>สิ่งที่ AI สังเกตวันนี้</h3>
+            <ul>
+              <li>
+                <span class="lv watch">ควรดู</span>
+                <p><b>ขาดเรียน 3 คน</b> ใน UX201 กลุ่ม 01 (17 พ.ย.) จากทั้งหมด 40 คน</p>
+                <a href="report.html">ดูรายงาน →</a>
+              </li>
+              <li>
+                <span class="lv ok">ปกติ</span>
+                <p><b>อัตราเข้าเรียนรวม 92.5%</b> ระยะเช็กชื่อทุกคนอยู่ภายในรัศมี 100 ม.</p>
+              </li>
+              <li>
+                <span class="lv watch">ควรดู</span>
+                <p><b>CS204 เริ่ม 13:00</b> ยังไม่ได้เปิดรอบเช็กชื่อ</p>
+                <a href="qr.html">เปิดรอบเช็กชื่อ →</a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="card trust">
+            <h3>ข้อมูลที่ AI ใช้</h3>
+            <p>ใช้เฉพาะข้อมูลสรุปการเข้าเรียน รายวิชา และห้องเรียน ไม่เห็นรหัสผ่านและพิกัดรายบุคคล</p>
+            <p>AI ไม่เปลี่ยนสถานะการเข้าเรียนเอง ผู้ดูแลต้องตรวจและยืนยันที่หน้ารายงานทุกครั้ง</p>
+          </section>
+        </aside>
+      </div>
+
+      <p class="foot">ข้อมูลและคำตอบเป็นตัวอย่างจำลองสำหรับแสดงผล ยังไม่ได้เชื่อมต่อกับโมเดล AI จริง</p>
+    </main>
+  </div>
+
+  <script>
+    const KB = [
+      { k: ["ขาด", "เสี่ยง"],
+        t: "ในคาบล่าสุดของ UX201 กลุ่ม 01 (17 พ.ย. 2569) มีนักศึกษาขาดเรียน <b>3 คน</b> จาก 40 คน (7.5%) หนึ่งในนั้นคือ ธนพล รุ่งเรือง (67010005) ที่ไม่มีการเช็กชื่อในรอบนี้ ควรตรวจเหตุผลก่อนปรับสถานะ",
+        s: "รายงาน UX201 กลุ่ม 01 • 17 พ.ย. 2569", a: ["ดูรายงานการเข้าเรียน", "report.html"] },
+      { k: ["สาย"],
+        t: "มีนักศึกษามาสาย <b>3 คน</b> (7.5%) เช่น กิตติพงษ์ วงศ์สกุล (67010003) เช็กชื่อเวลา 09:08:32 ซึ่งเลยเวลาเริ่มนับสาย 09:07 น. ระยะจากห้อง 62 ม. อยู่ในรัศมี",
+        s: "รายงาน UX201 กลุ่ม 01 • 17 พ.ย. 2569", a: ["ดูรายงานการเข้าเรียน", "report.html"] },
+      { k: ["สรุป", "วันนี้", "ภาพรวม"],
+        t: "วันนี้ (24 พ.ย.) มี <b>4 คาบ</b> กำลังเปิดเช็กชื่อ 1 คาบ คือ UX201 เช็กชื่อแล้ว 34 / 40 คน ส่วน CS204 และ DB201 เริ่ม 13:00 และ GE101 เริ่ม 16:00 ยังไม่เปิดรอบเช็กชื่อ",
+        s: "ตารางคาบเรียนวันนี้", a: ["ไปหน้าภาพรวมระบบ", "admin.html"] },
+      { k: ["qr", "คิวอาร์"],
+        t: "เปิดหน้าสร้าง QR แล้วเลือกรายวิชา กลุ่ม ห้อง และเวลาเปิด–หมดเวลา รัศมีเริ่มต้นคือ 100 เมตร การสร้าง QR ใหม่จะยกเลิก QR เดิมของรอบนั้นทันที",
+        s: "หน้าสร้าง QR เช็กชื่อ", a: ["ไปหน้าสร้าง QR", "qr.html"] },
+      { k: ["ห้อง", "รัศมี", "ระยะ"],
+        t: "ทุกห้องที่เปิดใช้ตั้งรัศมีเช็กชื่อไว้ที่ 100 ม. ในรอบล่าสุดของห้อง A-402 นักศึกษาที่เช็กชื่อมีระยะ 24–62 ม. จากศูนย์กลาง อยู่ในรัศมีทั้งหมด",
+        s: "รายงาน UX201 และข้อมูลห้อง A-402", a: ["ไปหน้าจัดการห้องเรียน", "rooms.html"] },
+      { k: ["csv", "ส่งออก", "ดาวน์โหลด"],
+        t: "ส่งออกรายชื่อเป็นไฟล์ CSV ได้จากหน้ารายงานการเข้าเรียน ไฟล์จะมีเฉพาะแถวที่กรองไว้ในตารางตอนนั้น",
+        s: "หน้ารายงานการเข้าเรียน", a: ["ไปหน้ารายงาน", "report.html"] }
+    ];
+    const FALLBACK = { t: "ตอนนี้ผมตอบได้เฉพาะเรื่องการขาด/มาสาย สรุปคาบวันนี้ การสร้าง QR ห้องเรียน และการส่งออกรายงาน ลองถามเรื่องใดเรื่องหนึ่งนี้ดูได้ครับ", s: null, a: null };
+
+    const log = document.getElementById("log"), form = document.getElementById("form"), input = document.getElementById("msg");
+    const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    const scroll = () => { log.scrollTop = log.scrollHeight; };
+
+    function addUser(text) {
+      const d = document.createElement("div");
+      d.className = "msg me";
+      d.innerHTML = '<div class="bubble">' + esc(text) + "</div>";
+      log.appendChild(d); scroll();
+    }
+    function addAI(r) {
+      const d = document.createElement("div");
+      d.className = "msg ai";
+      let h = '<span class="ai-dot sm" aria-hidden="true">AI</span><div class="bubble">' + r.t;
+      if (r.s) h += '<div class="src">แหล่งข้อมูล: ' + r.s + "</div>";
+      if (r.a) h += '<a class="act" href="' + r.a[1] + '">' + r.a[0] + " →</a>";
+      d.innerHTML = h + "</div>";
+      log.appendChild(d); scroll();
+    }
+    function ask(text) {
+      text = text.trim(); if (!text) return;
+      addUser(text);
+      const typing = document.createElement("div");
+      typing.className = "msg ai";
+      typing.innerHTML = '<span class="ai-dot sm" aria-hidden="true">AI</span><div class="bubble typing" aria-label="AI กำลังพิมพ์"><i></i><i></i><i></i></div>';
+      log.appendChild(typing); scroll();
+      const low = text.toLowerCase();
+      const hit = KB.find(e => e.k.some(w => low.includes(w))) || FALLBACK;
+      setTimeout(() => { typing.remove(); addAI(hit); }, 700);
+    }
+    form.addEventListener("submit", e => { e.preventDefault(); const v = input.value; input.value = ""; ask(v); });
+    document.getElementById("chips").addEventListener("click", e => {
+      if (e.target.classList.contains("chip")) ask(e.target.textContent);
+    });
+  </script>
+</body>
+</html>

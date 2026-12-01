@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จัดการผู้ใช้งาน • เข้าเรียน Check-in</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/users.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <b>เข้าเรียน • Check-in</b>
+        <small>ADMIN WORKSPACE</small>
+      </div>
+      <p class="menu-label">การจัดการ</p>
+      <nav aria-label="เมนูผู้ดูแลระบบ">
+        <ul class="menu">
+          <li><a href="admin.html"><span>01</span>ภาพรวมระบบ</a></li>
+          <li><a href="courses.html"><span>02</span>จัดการรายวิชา</a></li>
+          <li><a href="rooms.html"><span>03</span>จัดการห้องเรียน</a></li>
+          <li><a href="users.html" class="active" aria-current="page"><span>04</span>จัดการผู้ใช้งาน</a></li>
+          <li><a href="qr.html"><span>05</span>สร้าง QR เช็กชื่อ</a></li>
+          <li><a href="report.html"><span>06</span>รายงานการเข้าเรียน</a></li>
+          <li><a href="ai.html"><span>07</span>ผู้ช่วย AI</a></li>
+        </ul>
+      </nav>
+      <div class="role">
+        <b>สิทธิ์ผู้ดูแลระบบ</b>
+        จัดการข้อมูลรายวิชา<br>และนักศึกษาทั้งหมดได้
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <span class="term">ภาคเรียนที่ 2 / 2569</span>
+      <div class="user"><b>ผู้ดูแลระบบ</b>admin@university.ac.th</div>
+    </header>
+
+    <main class="content">
+      <p class="crumb">ระบบจัดการการเข้าเรียน / จัดการผู้ใช้งาน</p>
+      <h1>จัดการผู้ใช้งาน</h1>
+      <p class="sub">ดูแลบัญชีผู้ใช้งานและข้อมูลนักศึกษา</p>
+
+      <div class="toolbar2 four">
+        <input class="input" id="q" type="search" placeholder="ค้นหาชื่อ รหัสนักศึกษา หรืออีเมล..." aria-label="ค้นหาผู้ใช้งาน">
+        <button class="btn btn-outline" type="button">นำเข้า CSV</button>
+        <button class="btn" type="button" onclick="document.getElementById('sid').focus()">+ เพิ่มผู้ใช้งาน</button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" aria-selected="true" type="button">นักศึกษา 248</button>
+        <button class="tab" role="tab" aria-selected="false" type="button">ผู้สอน 12</button>
+        <button class="tab" role="tab" aria-selected="false" type="button">ผู้ดูแล 2</button>
+      </div>
+
+      <div class="split">
+        <div>
+          <section class="card list-card">
+            <div class="lc-head">
+              <h2>นักศึกษาที่ใช้งานอยู่</h2>
+              <label class="status-filter">สถานะ: <select class="select-plain" aria-label="สถานะ"><option>ใช้งานอยู่</option><option>ถูกระงับ</option></select></label>
+            </div>
+            <ul class="users" id="list">
+            <li class="urow sel">
+              <div><h3>ณัฐวุฒิ ศรีสวัสดิ์</h3><p>67010001 • nattawut@university.ac.th</p></div>
+              <div class="acts"><span class="pill">ใช้งานอยู่</span><button class="edit" type="button">ดู / แก้ไข →</button></div>
+            </li>
+            <li class="urow">
+              <div><h3>ศิรพร ใจดี</h3><p>67010002 • siriporn@university.ac.th</p></div>
+              <div class="acts"><span class="pill">ใช้งานอยู่</span><button class="edit" type="button">ดู / แก้ไข →</button></div>
+            </li>
+            <li class="urow">
+              <div><h3>กิตติพงษ์ วงศ์สกุล</h3><p>67010003 • kittipong@university.ac.th</p></div>
+              <div class="acts"><span class="pill">ใช้งานอยู่</span><button class="edit" type="button">ดู / แก้ไข →</button></div>
+            </li>
+            <li class="urow">
+              <div><h3>พิมพ์ชนก แก้วใส</h3><p>67010004 • pimchanok@university.ac.th</p></div>
+              <div class="acts"><span class="pill">ใช้งานอยู่</span><button class="edit" type="button">ดู / แก้ไข →</button></div>
+            </li>
+            <li class="urow">
+              <div><h3>ธนพล รุ่งเรือง</h3><p>67010005 • thanapon@university.ac.th</p></div>
+              <div class="acts"><span class="pill">ใช้งานอยู่</span><button class="edit" type="button">ดู / แก้ไข →</button></div>
+            </li>
+            </ul>
+            <p class="empty" id="empty" hidden>ไม่พบผู้ใช้งานที่ค้นหา</p>
+            <div class="pager">
+              <span>แสดง 1–5 จาก 248 คน</span>
+              <button type="button">หน้าถัดไป →</button>
+            </div>
+          </section>
+          <aside class="notice">
+            <b>ข้อมูลนักศึกษาและประวัติเชื่อมโยงกัน</b>
+            ใช้ตรวจสอบข้อมูลผ่านชื่อ และดูประวัติเช็กชื่อร่วมกับบัญชีผู้ใช้งาน
+          </aside>
+        </div>
+
+        <section class="card form-card">
+          <h2>ข้อมูลนักศึกษา</h2>
+          <p class="hint">แก้ไขที่เลือก • 67010001</p>
+          <form onsubmit="event.preventDefault()">
+            <div class="f"><label for="sid">รหัสนักศึกษา *</label><input class="input" id="sid" type="text" inputmode="numeric" value="67010001" required></div>
+            <div class="f"><label for="nm">ชื่อ–นามสกุล *</label><input class="input" id="nm" type="text" value="ณัฐวุฒิ ศรีสวัสดิ์" required></div>
+            <div class="f"><label for="em">อีเมลมหาวิทยาลัย *</label><input class="input" id="em" type="email" value="nattawut@university.ac.th" required></div>
+            <div class="f"><label for="major">สาขาวิชา</label>
+              <select class="select" id="major"><option>เทคโนโลยีสารสนเทศ</option><option>วิทยาการคอมพิวเตอร์</option><option>การออกแบบสื่อ</option></select></div>
+            <div class="two">
+              <div class="f"><label for="role">บทบาท *</label><select class="select" id="role"><option>นักศึกษา</option><option>ผู้สอน</option><option>ผู้ดูแล</option></select></div>
+              <div class="f"><label for="st">สถานะบัญชี *</label><select class="select" id="st"><option>ใช้งานอยู่</option><option>ถูกระงับ</option></select></div>
+            </div>
+            <p class="enrolled"><b>รายวิชาที่ลงทะเบียน 6 วิชา</b>UX201 • CS204 • DB201 และอีก 3 วิชา</p>
+            <button class="btn" type="submit">บันทึกข้อมูลนักศึกษา</button>
+            <button class="btn btn-ghost" type="button">รีเซ็ตรหัสผ่าน</button>
+            <button class="danger" type="button">ระงับบัญชีผู้ใช้งาน</button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ค้นหาผู้ใช้งาน
+    const q = document.getElementById("q");
+    const rows = [...document.querySelectorAll("#list .urow")];
+    const empty = document.getElementById("empty");
+    q.addEventListener("input", () => {
+      const t = q.value.trim().toLowerCase();
+      let n = 0;
+      rows.forEach(x => { const s = x.textContent.toLowerCase().includes(t); x.hidden = !s; if (s) n++; });
+      empty.hidden = n > 0;
+    });
+    // สลับแท็บ (แสดงผลเฉพาะสไตล์)
+    document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(x => { x.classList.remove("active"); x.setAttribute("aria-selected", "false"); });
+      b.classList.add("active"); b.setAttribute("aria-selected", "true");
+    }));
+  </script>
+</body>
+</html>

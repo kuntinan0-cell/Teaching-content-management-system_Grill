@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สร้าง QR เช็กชื่อ • เข้าเรียน Check-in</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/qr.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <b>เข้าเรียน • Check-in</b>
+        <small>ADMIN WORKSPACE</small>
+      </div>
+      <p class="menu-label">การจัดการ</p>
+      <nav aria-label="เมนูผู้ดูแลระบบ">
+        <ul class="menu">
+          <li><a href="admin.html"><span>01</span>ภาพรวมระบบ</a></li>
+          <li><a href="courses.html"><span>02</span>จัดการรายวิชา</a></li>
+          <li><a href="rooms.html"><span>03</span>จัดการห้องเรียน</a></li>
+          <li><a href="users.html"><span>04</span>จัดการผู้ใช้งาน</a></li>
+          <li><a href="qr.html" class="active" aria-current="page"><span>05</span>สร้าง QR เช็กชื่อ</a></li>
+          <li><a href="report.html"><span>06</span>รายงานการเข้าเรียน</a></li>
+          <li><a href="ai.html"><span>07</span>ผู้ช่วย AI</a></li>
+        </ul>
+      </nav>
+      <div class="role">
+        <b>สิทธิ์ผู้ดูแลระบบ</b>
+        จัดการข้อมูลรายวิชา<br>และนักศึกษาทั้งหมดได้
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <span class="term">ภาคเรียนที่ 2 / 2569</span>
+      <div class="user"><b>ผู้ดูแลระบบ</b>admin@university.ac.th</div>
+    </header>
+
+    <main class="content">
+      <p class="crumb">ระบบจัดการการเข้าเรียน / สร้าง QR เช็กชื่อ</p>
+      <h1>สร้าง QR เช็กชื่อ</h1>
+      <p class="sub">เปิดรอบเช็กชื่อ พร้อมกำหนดเวลาและพื้นที่</p>
+
+      <div class="split rev">
+        <section class="card form-card">
+          <h2>ตั้งค่ารอบเช็กชื่อ</h2>
+          <form onsubmit="event.preventDefault()" style="margin-top:14px">
+            <div class="f"><label for="course">รายวิชา *</label>
+              <select class="select" id="course"><option>UX201 • ออกแบบประสบการณ์ผู้ใช้งาน</option><option>CS204 • การเขียนโปรแกรมบนเว็บ</option><option>DB201 • ระบบฐานข้อมูล</option><option>GE101 • ภาษาอังกฤษเพื่อการสื่อสาร</option></select></div>
+            <div class="two">
+              <div class="f"><label for="grp">กลุ่มเรียน *</label><select class="select" id="grp"><option>01</option><option>02</option></select></div>
+              <div class="f"><label for="date">วันที่ *</label><input class="input" id="date" type="text" value="24 พ.ย. 2569"></div>
+            </div>
+            <div class="f"><label for="room">ห้องเรียน *</label>
+              <select class="select" id="room"><option>A-402 • อาคาร A ชั้น 4</option><option>A-403 • อาคาร A ชั้น 4</option><option>B-305 • อาคาร B ชั้น 3</option><option>C-201 • อาคาร C ชั้น 2</option></select></div>
+            <div class="two">
+              <div class="f"><label for="t1">เปิดเช็กชื่อ *</label><input class="input" id="t1" type="text" value="09:00 น."></div>
+              <div class="f"><label for="t2">หมดเวลา *</label><input class="input" id="t2" type="text" value="09:10 น."></div>
+            </div>
+            <div class="f"><label for="t3">เริ่มนับสายเมื่อเวลา *</label><input class="input" id="t3" type="text" value="09:07 น."></div>
+            <div class="f"><label for="rad">รัศมีที่อนุญาต *</label><input class="input" id="rad" type="text" value="100 เมตร"></div>
+            <p class="form-note">ใช้พิกัดศูนย์กลางจากห้อง A-402<br>ตรวจสอบตำแหน่งก่อนบันทึกเสมอ</p>
+            <div class="rule">
+              <b>จำกัด 1 ครั้ง / นักศึกษา / คาบ</b>
+              QR หมดอายุเมื่อสิ้นสุดเวลา และสแกนซ้ำหรืออยู่นอกพื้นที่ ไม่สามารถเช็กชื่อได้
+            </div>
+            <button class="btn" type="submit">บันทึกและสร้าง QR ใหม่</button>
+            <p class="warn">สร้างใหม่จะยกเลิก QR เดิมของรอบนี้</p>
+          </form>
+        </section>
+
+        <div class="right">
+          <section class="card qr-card" id="qrcard">
+            <div class="qr-top"><span class="live-tag">กำลังเปิดเช็กชื่อ</span><span class="round">รอบ UX201-241169</span></div>
+            <h2>การออกแบบประสบการณ์ผู้ใช้งาน</h2>
+            <p class="meta2">กลุ่ม 01 • ห้อง A-402 • 24 พฤศจิกายน 2569</p>
+            <div class="countdown"><span>เหลือเวลาเช็กชื่อ</span><b id="timer">04:32</b></div>
+            <div class="qr-box"><svg id="qr" viewBox="0 0 29 29" role="img" aria-label="ตัวอย่าง QR Code" shape-rendering="crispEdges"></svg></div>
+            <p class="cap">QR นี้ใช้สำหรับรอบเรียนนี้เท่านั้น • ไม่สามารถบันทึกการเข้าเรียนซ้ำได้</p>
+            <div class="qr-actions">
+              <button class="btn-soft green" type="button" id="full">แสดงเต็มจอ</button>
+              <button class="btn-soft" type="button" id="dl">ดาวน์โหลด QR</button>
+            </div>
+          </section>
+
+          <div class="bar-dark">
+            <b>34 / 40 คน</b>
+            <p>เช็กชื่อแล้ว<br>รออีก 6 คน</p>
+          </div>
+          <div class="bottom-row">
+            <button class="btn-white" type="button">ดูรายชื่อที่เช็กชื่อแล้ว</button>
+            <button class="btn-red" type="button">ปิดรอบเช็กชื่อ</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ตัวอย่างลายคิวอาร์ (ลายจำลอง ยังสแกนไม่ได้จริง)
+    (function () {
+      const N = 29, svg = document.getElementById("qr"), cells = [];
+      let seed = 241169;
+      const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+      const finder = (x, y) => x < 8 && y < 8 || x >= N - 8 && y < 8 || x < 8 && y >= N - 8;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        if (finder(x, y)) continue;
+        if (rnd() > 0.52) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
+      }
+      const eye = (ox, oy) => `<rect x="${ox}" y="${oy}" width="7" height="7" fill="#123941"/><rect x="${ox+1}" y="${oy+1}" width="5" height="5" fill="#fff"/><rect x="${ox+2}" y="${oy+2}" width="3" height="3" fill="#123941"/>`;
+      svg.innerHTML = `<rect width="${N}" height="${N}" fill="#fff"/><g fill="#123941">${cells.join("")}</g>` + eye(0,0) + eye(N-7,0) + eye(0,N-7);
+      document.getElementById("dl").addEventListener("click", () => {
+        const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "qr-ux201.svg"; a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      document.getElementById("full").addEventListener("click", () => {
+        const c = document.getElementById("qrcard");
+        if (c.requestFullscreen) c.requestFullscreen();
+      });
+    })();
+    // นับถอยหลังจาก 04:32
+    let left = 4 * 60 + 32;
+    const el = document.getElementById("timer");
+    const tick = () => {
+      el.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+      if (left > 0) left--;
+    };
+    tick(); setInterval(tick, 1000);
+  </script>
+</body>
+</html>

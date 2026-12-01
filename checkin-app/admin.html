@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ภาพรวมระบบ • เข้าเรียน Check-in</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <b>เข้าเรียน • Check-in</b>
+        <small>ADMIN WORKSPACE</small>
+      </div>
+      <p class="menu-label">การจัดการ</p>
+      <nav aria-label="เมนูผู้ดูแลระบบ">
+        <ul class="menu">
+          <li><a href="admin.html" class="active" aria-current="page"><span>01</span>ภาพรวมระบบ</a></li>
+          <li><a href="courses.html"><span>02</span>จัดการรายวิชา</a></li>
+          <li><a href="rooms.html"><span>03</span>จัดการห้องเรียน</a></li>
+          <li><a href="users.html"><span>04</span>จัดการผู้ใช้งาน</a></li>
+          <li><a href="qr.html"><span>05</span>สร้าง QR เช็กชื่อ</a></li>
+          <li><a href="report.html"><span>06</span>รายงานการเข้าเรียน</a></li>
+          <li><a href="ai.html"><span>07</span>ผู้ช่วย AI</a></li>
+        </ul>
+      </nav>
+      <div class="role">
+        <b>สิทธิ์ผู้ดูแลระบบ</b>
+        จัดการข้อมูลรายวิชา<br>และนักศึกษาทั้งหมดได้
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <span class="term">ภาคเรียนที่ 2 / 2569</span>
+      <div class="user"><b>ผู้ดูแลระบบ</b>admin@university.ac.th</div>
+    </header>
+
+    <main class="content">
+      <p class="crumb">ระบบจัดการการเข้าเรียน / ภาพรวมระบบ</p>
+      <h1>ภาพรวมระบบ</h1>
+      <p class="sub">ติดตามการเข้าเรียนและจัดการคาบเรียนได้ในที่เดียว</p>
+
+      <div class="toolbar">
+        <span>อังคาร 24 พฤศจิกายน 2569</span>
+        <a class="btn" href="qr.html">+ เปิดรอบเช็กชื่อ</a>
+      </div>
+
+      <section class="stats" aria-label="สรุปตัวเลข">
+        <div class="card stat"><small>นักศึกษาทั้งหมด</small><b>248</b><span>บัญชีที่ใช้งานอยู่</span></div>
+        <div class="card stat"><small>รายวิชา</small><b>12</b><span>ภาคเรียนปัจจุบัน</span></div>
+        <div class="card stat"><small>ห้องเรียน</small><b>8</b><span>กำหนดรัศมีเช็กชื่อแล้ว</span></div>
+        <div class="card stat"><small>คาบเรียนวันนี้</small><b>4</b><span>กำลังเปิดเช็กชื่อ 1 คาบ</span></div>
+      </section>
+
+      <div class="row">
+        <section class="live" aria-label="คาบที่กำลังเปิดเช็กชื่อ">
+          <div class="live-top">
+            <span class="badge badge-open">กำลังเปิดเช็กชื่อ</span>
+            <span>เหลือ <span id="timer">04:32</span></span>
+          </div>
+          <div>
+            <h2>UX201 • การออกแบบประสบการณ์ผู้ใช้งาน</h2>
+            <p class="meta">กลุ่ม 01 • ห้อง A-402 • อ. พิมพ์ชนก วัฒนกุล</p>
+          </div>
+          <div class="live-bottom">
+            <div>
+              <p class="count">34 / 40 คน</p>
+              <a class="btn" href="qr.html">ดู QR และรายชื่อ</a>
+            </div>
+            <p class="breakdown">ตรงเวลา 34 • สาย 0<br>ยังไม่เช็กชื่อ 6 คน</p>
+          </div>
+        </section>
+
+        <aside class="card quick">
+          <h3>จัดการได้รวดเร็ว</h3>
+          <ul>
+            <li><a href="courses.html">สร้างรายวิชา →</a><p>เพิ่มรายวิชาและกำหนดผู้สอน</p></li>
+            <li><a href="#">นำเข้านักศึกษา →</a><p>นำเข้าข้อมูลจากไฟล์ CSV</p></li>
+            <li><a href="rooms.html">จัดการห้องเรียน →</a><p>กำหนดพิกัดและรัศมีเช็กชื่อ</p></li>
+          </ul>
+        </aside>
+      </div>
+
+      <section class="card table-card">
+        <div class="table-head">
+          <h3>คาบเรียนวันนี้</h3>
+          <a href="report.html">ดูรายงานเพิ่มเติม →</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>รายวิชา / กลุ่ม</th><th>เวลาเรียน</th><th>ห้อง</th><th>เช็กชื่อแล้ว</th><th>สถานะ</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>UX201 • ออกแบบประสบการณ์ / 01</td><td>09:00–12:00</td><td>A-402</td><td>34 / 40</td><td class="st st-open">กำลังเปิดเช็กชื่อ</td></tr>
+              <tr><td>CS204 • เขียนโปรแกรมบนเว็บ / 01</td><td>13:00–16:00</td><td>B-305</td><td>— / 38</td><td class="st st-wait">ยังไม่เปิด</td></tr>
+              <tr><td>DB201 • ระบบฐานข้อมูล / 02</td><td>13:00–16:00</td><td>A-403</td><td>— / 42</td><td class="st st-wait">ยังไม่เปิด</td></tr>
+              <tr><td>GE101 • ภาษาศาสตร์ / 01</td><td>16:00–18:00</td><td>C-201</td><td>— / 45</td><td class="st st-wait">ยังไม่เปิด</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="foot">ข้อมูลตัวอย่างสำหรับแสดงผลหน้าผู้ดูแลระบบ</p>
+    </main>
+  </div>
+
+  <script>
+    let left = 4 * 60 + 32;
+    const el = document.getElementById("timer");
+    const tick = () => {
+      el.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+      if (left > 0) left--;
+    };
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>

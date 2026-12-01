@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จัดการห้องเรียน • เข้าเรียน Check-in</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/rooms.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <b>เข้าเรียน • Check-in</b>
+        <small>ADMIN WORKSPACE</small>
+      </div>
+      <p class="menu-label">การจัดการ</p>
+      <nav aria-label="เมนูผู้ดูแลระบบ">
+        <ul class="menu">
+          <li><a href="admin.html"><span>01</span>ภาพรวมระบบ</a></li>
+          <li><a href="courses.html"><span>02</span>จัดการรายวิชา</a></li>
+          <li><a href="rooms.html" class="active" aria-current="page"><span>03</span>จัดการห้องเรียน</a></li>
+          <li><a href="users.html"><span>04</span>จัดการผู้ใช้งาน</a></li>
+          <li><a href="qr.html"><span>05</span>สร้าง QR เช็กชื่อ</a></li>
+          <li><a href="report.html"><span>06</span>รายงานการเข้าเรียน</a></li>
+          <li><a href="ai.html"><span>07</span>ผู้ช่วย AI</a></li>
+        </ul>
+      </nav>
+      <div class="role">
+        <b>สิทธิ์ผู้ดูแลระบบ</b>
+        จัดการข้อมูลรายวิชา<br>และนักศึกษาทั้งหมดได้
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <span class="term">ภาคเรียนที่ 2 / 2569</span>
+      <div class="user"><b>ผู้ดูแลระบบ</b>admin@university.ac.th</div>
+    </header>
+
+    <main class="content">
+      <p class="crumb">ระบบจัดการการเข้าเรียน / จัดการห้องเรียน</p>
+      <h1>จัดการห้องเรียน</h1>
+      <p class="sub">กำหนดพื้นที่เรียนและรัศมีที่อนุญาตให้เช็กชื่อ</p>
+
+      <div class="toolbar2">
+        <input class="input" id="q" type="search" placeholder="ค้นหาชื่อห้องหรืออาคาร..." aria-label="ค้นหาห้องเรียน">
+        <select class="select" id="bld" aria-label="อาคาร"><option value="">ทุกอาคาร</option><option>อาคาร A</option><option>อาคาร B</option><option>อาคาร C</option></select>
+        <button class="btn" type="button" onclick="document.getElementById('rname').focus()">+ สร้างห้องเรียน</button>
+      </div>
+
+      <div class="split">
+        <div>
+          <section class="card list-card">
+            <h2>ห้องเรียนทั้งหมด 8 ห้อง</h2>
+            <ul class="rooms" id="list">
+            <li class="room sel">
+              <div>
+                <h3>A-402</h3>
+                <p>อาคาร A • ชั้น 4 • รองรับ 40 คน</p>
+                <p class="ok">รัศมีเช็กชื่อ 100 ม. • พร้อมใช้งาน</p>
+              </div>
+              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
+            </li>
+            <li class="room">
+              <div>
+                <h3>A-403</h3>
+                <p>อาคาร A • ชั้น 4 • รองรับ 45 คน</p>
+                <p class="ok">รัศมีเช็กชื่อ 100 ม. • พร้อมใช้งาน</p>
+              </div>
+              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
+            </li>
+            <li class="room">
+              <div>
+                <h3>B-305</h3>
+                <p>อาคาร B • ชั้น 3 • รองรับ 40 คน</p>
+                <p class="ok">รัศมีเช็กชื่อ 100 ม. • พร้อมใช้งาน</p>
+              </div>
+              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
+            </li>
+            <li class="room">
+              <div>
+                <h3>C-201</h3>
+                <p>อาคาร C • ชั้น 2 • รองรับ 50 คน</p>
+                <p class="ok">รัศมีเช็กชื่อ 100 ม. • พร้อมใช้งาน</p>
+              </div>
+              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
+            </li>
+            </ul>
+            <p class="empty" id="empty" hidden>ไม่พบห้องเรียนที่ค้นหา</p>
+            <div class="pager">
+              <span>แสดง 1–4 จาก 8 ห้อง</span>
+              <button type="button">1 / 2 ถัดไป →</button>
+            </div>
+          </section>
+          <aside class="notice">
+            <b>ยืนยันตำแหน่งก่อนบันทึกการเข้าเรียน</b>
+            นักศึกษาต้องเปิดสิทธิ์ตำแหน่ง และอยู่ภายในรัศมีที่กำหนด<br>หากอยู่นอกพื้นที่ ระบบจะไม่อนุญาตให้เช็กชื่อ
+          </aside>
+        </div>
+
+        <section class="card form-card">
+          <h2>สร้างห้องเรียนใหม่</h2>
+          <p class="hint">กรอกชื่อห้องและจุดศูนย์กลางเช็กชื่อ</p>
+          <form onsubmit="event.preventDefault()">
+            <div class="f"><label for="rname">ชื่อห้อง *</label><input class="input" id="rname" type="text" value="A-404" required></div>
+            <div class="two">
+              <div class="f"><label for="b">อาคาร *</label><select class="select" id="b"><option>อาคาร A</option><option>อาคาร B</option><option>อาคาร C</option></select></div>
+              <div class="f"><label for="fl">ชั้น *</label><input class="input" id="fl" type="number" min="1" value="4" required></div>
+            </div>
+            <div class="f"><label for="seats">จำนวนที่นั่ง *</label><input class="input" id="seats" type="number" min="1" value="40" required></div>
+            <div class="f"><label for="lat">ละติจูด *</label><input class="input" id="lat" type="text" inputmode="decimal" value="13.756330" required></div>
+            <div class="f"><label for="lng">ลองจิจูด *</label><input class="input" id="lng" type="text" inputmode="decimal" value="100.501760" required></div>
+            <div class="f"><label for="rad">รัศมีที่อนุญาต (เมตร) *</label><input class="input" id="rad" type="number" min="10" value="100" required></div>
+            <p class="form-note">ระยะวัดจากพิกัดศูนย์กลาง ไม่ได้รวมอาคาร<br>โปรดตรวจสอบพิกัดก่อนบันทึกเสมอ</p>
+            <button class="btn" type="submit">บันทึกห้องเรียน</button>
+            <button class="btn btn-ghost" type="reset">ยกเลิก</button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // กรองห้องเรียนจากช่องค้นหาและอาคาร
+    const q = document.getElementById("q");
+    const bld = document.getElementById("bld");
+    const rows = [...document.querySelectorAll("#list .room")];
+    const empty = document.getElementById("empty");
+    function apply() {
+      const t = q.value.trim().toLowerCase();
+      let n = 0;
+      rows.forEach(x => {
+        const txt = x.textContent.toLowerCase();
+        const show = txt.includes(t) && (!bld.value || txt.includes(bld.value.toLowerCase()));
+        x.hidden = !show;
+        if (show) n++;
+      });
+      empty.hidden = n > 0;
+    }
+    q.addEventListener("input", apply);
+    bld.addEventListener("change", apply);
+  </script>
+</body>
+</html>

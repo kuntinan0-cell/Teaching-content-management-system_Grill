@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รายงานการเข้าเรียน • เข้าเรียน Check-in</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/report.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <b>เข้าเรียน • Check-in</b>
+        <small>ADMIN WORKSPACE</small>
+      </div>
+      <p class="menu-label">การจัดการ</p>
+      <nav aria-label="เมนูผู้ดูแลระบบ">
+        <ul class="menu">
+          <li><a href="admin.html"><span>01</span>ภาพรวมระบบ</a></li>
+          <li><a href="courses.html"><span>02</span>จัดการรายวิชา</a></li>
+          <li><a href="rooms.html"><span>03</span>จัดการห้องเรียน</a></li>
+          <li><a href="users.html"><span>04</span>จัดการผู้ใช้งาน</a></li>
+          <li><a href="qr.html"><span>05</span>สร้าง QR เช็กชื่อ</a></li>
+          <li><a href="report.html" class="active" aria-current="page"><span>06</span>รายงานการเข้าเรียน</a></li>
+          <li><a href="ai.html"><span>07</span>ผู้ช่วย AI</a></li>
+        </ul>
+      </nav>
+      <div class="role">
+        <b>สิทธิ์ผู้ดูแลระบบ</b>
+        จัดการข้อมูลรายวิชา<br>และนักศึกษาทั้งหมดได้
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <span class="term">ภาคเรียนที่ 2 / 2569</span>
+      <div class="user"><b>ผู้ดูแลระบบ</b>admin@university.ac.th</div>
+    </header>
+
+    <main class="content">
+      <p class="crumb">ระบบจัดการการเข้าเรียน / รายงานการเข้าเรียน</p>
+      <h1>รายงานการเข้าเรียน</h1>
+      <p class="sub">ตรวจสอบรายชื่อ สถานะ และสรุปผลการเข้าเรียน</p>
+
+      <div class="rp-filters">
+        <select class="select" aria-label="รายวิชา"><option>UX201 • ออกแบบประสบการณ์ผู้ใช้งาน</option><option>CS204 • การเขียนโปรแกรมบนเว็บ</option><option>DB201 • ระบบฐานข้อมูล</option></select>
+        <select class="select" aria-label="กลุ่มเรียน"><option>กลุ่ม 01</option><option>กลุ่ม 02</option></select>
+        <select class="select" aria-label="วันที่"><option>17 พ.ย. 2569</option><option>24 พ.ย. 2569</option><option>10 พ.ย. 2569</option></select>
+        <button class="btn" type="button" id="csv">ส่งออก CSV</button>
+      </div>
+
+      <div class="period">
+        <p><b>UX201 • กลุ่ม 01 • ห้อง A-402</b><br>ช่วงเช็กชื่อ 09:00–09:10 น. • เริ่มนับสายหลัง 09:07 น.</p>
+        <p class="right-t"><b>สิ้นสุดรอบแล้ว</b><br>อัตราเข้าเรียนรวม 92.5%</p>
+      </div>
+
+      <section class="stats" aria-label="สรุปตัวเลข">
+        <div class="card stat"><small>นักศึกษาทั้งหมด</small><b class="ink">40</b><span>รายชื่อในกลุ่มเรียน</span></div>
+        <div class="card stat"><small>เข้าเรียนตรงเวลา</small><b>34</b><span>85% ของกลุ่มเรียน</span></div>
+        <div class="card stat"><small>มาสาย</small><b class="late">3</b><span>7.5% ของกลุ่มเรียน</span></div>
+        <div class="card stat"><small>ขาดเรียน</small><b class="abs">3</b><span>7.5% ของกลุ่มเรียน</span></div>
+      </section>
+
+      <section class="card table-card">
+        <div class="table-head">
+          <h3>รายชื่อการเข้าเรียน</h3>
+          <div class="tbl-tools">
+            <input class="input" id="q" type="search" placeholder="ค้นหาชื่อ / รหัส..." aria-label="ค้นหา">
+            <select class="select" id="st" aria-label="สถานะ"><option value="">ทุกสถานะ</option><option>เข้าเรียน</option><option>สาย</option><option>ขาดเรียน</option></select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl">
+            <thead><tr><th>รหัสนักศึกษา</th><th>ชื่อ–นามสกุล</th><th>สถานะ</th><th>เวลาบันทึก</th><th>ระยะ (ม.)</th><th>จัดการ</th></tr></thead>
+            <tbody>
+              <tr data-status="เข้าเรียน"><td>67010001</td><td>ณัฐวุฒิ ศรีสวัสดิ์</td><td><span class="tag tag-ok">เข้าเรียน</span></td><td>09:05:28</td><td>38</td><td><button class="edit-link" type="button">แก้ไข</button></td></tr>
+              <tr data-status="เข้าเรียน"><td>67010002</td><td>ศิรพร ใจดี</td><td><span class="tag tag-ok">เข้าเรียน</span></td><td>09:02:14</td><td>24</td><td><button class="edit-link" type="button">แก้ไข</button></td></tr>
+              <tr data-status="สาย"><td>67010003</td><td>กิตติพงษ์ วงศ์สกุล</td><td><span class="tag tag-late">สาย</span></td><td>09:08:32</td><td>62</td><td><button class="edit-link" type="button">แก้ไข</button></td></tr>
+              <tr data-status="เข้าเรียน"><td>67010004</td><td>พิมพ์ชนก แก้วใส</td><td><span class="tag tag-ok">เข้าเรียน</span></td><td>09:04:19</td><td>45</td><td><button class="edit-link" type="button">แก้ไข</button></td></tr>
+              <tr data-status="ขาดเรียน"><td>67010005</td><td>ธนพล รุ่งเรือง</td><td><span class="tag tag-abs">ขาดเรียน</span></td><td>—</td><td>—</td><td><button class="edit-link" type="button">แก้ไข</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="empty" id="empty" hidden>ไม่พบรายชื่อที่ค้นหา</p>
+        <div class="pager">
+          <span>แสดง 1–5 จาก 40 คน</span>
+          <div class="pg"><button type="button">← ก่อนหน้า</button><span class="cur">1 / 8</span><button type="button">ถัดไป →</button></div>
+        </div>
+      </section>
+
+      <section class="card sum-note">
+        <b>เข้าเรียนรวม 37 คน = ตรงเวลา 34 + สาย 3</b>
+        <p>นักศึกษาที่ไม่เช็กชื่อภายในรอบจะถูกบันทึกเป็นขาดเรียน • การแก้ไขสถานะจะถูกบันทึกประวัติผู้ดูแลไว้</p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ค้นหาและกรองสถานะ
+    const q = document.getElementById("q"), st = document.getElementById("st");
+    const rows = [...document.querySelectorAll("#tbl tbody tr")];
+    const empty = document.getElementById("empty");
+    function apply() {
+      const t = q.value.trim().toLowerCase();
+      let n = 0;
+      rows.forEach(x => {
+        const show = x.textContent.toLowerCase().includes(t) && (!st.value || x.dataset.status === st.value);
+        x.hidden = !show; if (show) n++;
+      });
+      empty.hidden = n > 0;
+    }
+    q.addEventListener("input", apply);
+    st.addEventListener("change", apply);
+    // ส่งออก CSV จากแถวที่แสดงอยู่
+    document.getElementById("csv").addEventListener("click", () => {
+      const lines = [["รหัสนักศึกษา","ชื่อ-นามสกุล","สถานะ","เวลาบันทึก","ระยะ (ม.)"]];
+      rows.filter(r => !r.hidden).forEach(r => lines.push([...r.cells].slice(0, 5).map(c => c.textContent.trim())));
+      const csv = "\ufeff" + lines.map(l => l.map(v => '"' + v.replace(/"/g, '""') + '"').join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      a.download = "attendance-ux201.csv"; a.click(); URL.revokeObjectURL(a.href);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จัดการรายวิชา • เข้าเรียน Check-in</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <b>เข้าเรียน • Check-in</b>
+        <small>ADMIN WORKSPACE</small>
+      </div>
+      <p class="menu-label">การจัดการ</p>
+      <nav aria-label="เมนูผู้ดูแลระบบ">
+        <ul class="menu">
+          <li><a href="admin.html"><span>01</span>ภาพรวมระบบ</a></li>
+          <li><a href="courses.html" class="active" aria-current="page"><span>02</span>จัดการรายวิชา</a></li>
+          <li><a href="rooms.html"><span>03</span>จัดการห้องเรียน</a></li>
+          <li><a href="users.html"><span>04</span>จัดการผู้ใช้งาน</a></li>
+          <li><a href="qr.html"><span>05</span>สร้าง QR เช็กชื่อ</a></li>
+          <li><a href="report.html"><span>06</span>รายงานการเข้าเรียน</a></li>
+          <li><a href="ai.html"><span>07</span>ผู้ช่วย AI</a></li>
+        </ul>
+      </nav>
+      <div class="role">
+        <b>สิทธิ์ผู้ดูแลระบบ</b>
+        จัดการข้อมูลรายวิชา<br>และนักศึกษาทั้งหมดได้
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <span class="term">ภาคเรียนที่ 2 / 2569</span>
+      <div class="user"><b>ผู้ดูแลระบบ</b>admin@university.ac.th</div>
+    </header>
+
+    <main class="content">
+      <p class="crumb">ระบบจัดการการเข้าเรียน / จัดการรายวิชา</p>
+      <h1>จัดการรายวิชา</h1>
+      <p class="sub">สร้างรายวิชา กำหนดผู้สอน และจัดกลุ่มเรียน</p>
+
+      <div class="toolbar2">
+        <input class="input" id="q" type="search" placeholder="ค้นหารหัสวิชาหรือชื่อรายวิชา..." aria-label="ค้นหารายวิชา">
+        <select class="select" aria-label="ภาคเรียน"><option>ภาคเรียน 2/2569</option><option>ภาคเรียน 1/2569</option></select>
+        <button class="btn" type="button" onclick="document.getElementById('code').focus()">+ สร้างรายวิชา</button>
+      </div>
+
+      <div class="split">
+        <section class="card list-card">
+          <h2>รายวิชาทั้งหมด 12 วิชา</h2>
+          <p class="hint">ตรวจสอบข้อมูลรายวิชา ผู้สอน และห้องเรียน</p>
+          <div class="list-head"><span>รายวิชา / ผู้สอน</span><span>จัดการ</span></div>
+          <ul class="courses" id="list">
+            <li class="course">
+              <div>
+                <h3>UX201 • การออกแบบประสบการณ์ผู้ใช้งาน</h3>
+                <p>อ. พิมพ์ชนก วัฒนกุล<br>กลุ่ม 01 • A-402 • 40 คน</p>
+              </div>
+              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
+            </li>
+            <li class="course">
+              <div>
+                <h3>CS204 • การเขียนโปรแกรมบนเว็บ</h3>
+                <p>อ. ทิติพงษ์ ธนากุล<br>กลุ่ม 01 • B-305 • 38 คน</p>
+              </div>
+              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
+            </li>
+            <li class="course">
+              <div>
+                <h3>DB201 • ระบบฐานข้อมูล</h3>
+                <p>อ. ศิริพร ศักดิ์เสน<br>กลุ่ม 02 • A-403 • 42 คน</p>
+              </div>
+              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
+            </li>
+            <li class="course">
+              <div>
+                <h3>GE101 • ภาษาอังกฤษเพื่อการสื่อสาร</h3>
+                <p>อ. อรพรรณ ศิริเมฆ<br>กลุ่ม 01 • C-201 • 45 คน</p>
+              </div>
+              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
+            </li>
+          </ul>
+          <p class="empty" id="empty" hidden>ไม่พบรายวิชาที่ค้นหา</p>
+          <div class="pager">
+            <span>แสดง 1–4 จาก 12 วิชา</span>
+            <button type="button">1 / 3 ถัดไป →</button>
+          </div>
+        </section>
+
+        <section class="card form-card">
+          <h2>สร้างรายวิชาใหม่</h2>
+          <p class="hint">ช่องที่มี * จำเป็นต้องกรอก</p>
+          <form onsubmit="event.preventDefault()">
+            <div class="f"><label for="code">รหัสรายวิชา *</label><input class="input" id="code" type="text" value="CS305" required></div>
+            <div class="f"><label for="name">ชื่อรายวิชา *</label><input class="input" id="name" type="text" value="การพัฒนาแอปพลิเคชัน" required></div>
+            <div class="two">
+              <div class="f"><label for="credit">หน่วยกิต *</label><input class="input" id="credit" type="number" min="1" value="3" required></div>
+              <div class="f"><label for="group">กลุ่มเรียน *</label><input class="input" id="group" type="text" value="01" required></div>
+            </div>
+            <div class="f"><label for="teacher">ผู้สอน *</label>
+              <select class="select" id="teacher"><option>อ. ทิติพงษ์ ธนากุล</option><option>อ. พิมพ์ชนก วัฒนกุล</option><option>อ. ศิริพร ศักดิ์เสน</option><option>อ. อรพรรณ ศิริเมฆ</option></select></div>
+            <div class="f"><label for="room">ห้องเรียน *</label>
+              <select class="select" id="room"><option>B-305</option><option>A-402</option><option>A-403</option><option>C-201</option></select></div>
+            <div class="f"><label for="term">ภาคเรียน *</label>
+              <select class="select" id="term"><option>2 / 2569</option><option>1 / 2569</option></select></div>
+            <p class="form-note">เพิ่มนักศึกษาเข้ารายวิชาได้ภายหลัง</p>
+            <button class="btn" type="submit">บันทึกรายวิชา</button>
+            <button class="btn btn-ghost" type="reset">ยกเลิก</button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // กรองรายวิชาจากช่องค้นหา
+    const q = document.getElementById("q");
+    const rows = [...document.querySelectorAll("#list .course")];
+    const empty = document.getElementById("empty");
+    q.addEventListener("input", () => {
+      const t = q.value.trim().toLowerCase();
+      let n = 0;
+      rows.forEach(r => {
+        const show = r.textContent.toLowerCase().includes(t);
+        r.hidden = !show;
+        if (show) n++;
+      });
+      empty.hidden = n > 0;
+    });
+  </script>
+</body>
+</html>
