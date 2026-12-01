@@ -263,3 +263,9 @@ tr:last-child td { border-bottom: none; }
 @media (max-width: 600px) { .toolbar2 { grid-template-columns: 1fr; } }
 .notice { margin-top: 14px; padding: 16px 20px; background: var(--note-bg); border-radius: 14px; font-size: 12px; line-height: 1.7; color: var(--brand-dark); }
 .notice b { display: block; font-size: 13px; margin-bottom: 2px; }
+
+/* ---- links in shell ---- */
+.user .logout { font-size: 12px; font-weight: 600; color: var(--brand); text-decoration: none; }
+.user .logout:hover { text-decoration: underline; }
+.role-link { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--brand); text-decoration: none; }
+.role-link:hover { text-decoration: underline; }

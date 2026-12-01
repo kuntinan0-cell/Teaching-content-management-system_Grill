@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ลืมรหัสผ่าน</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/forgot.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="page-forgot page-auth">
+  <main class="screen">
+    <a class="back" href="login.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      กลับไปเข้าสู่ระบบ
+    </a>
+
+    <h1>ลืมรหัสผ่าน</h1>
+    <p class="sub">กรอกอีเมลที่สมัครไว้ แล้วตั้งรหัสผ่านใหม่</p>
+
+    <form id="forgotForm" novalidate>
+      <div class="field">
+        <label for="email">อีเมลมหาวิทยาลัย</label>
+        <input id="email" type="email" placeholder="student@university.ac.th" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="password">รหัสผ่านใหม่</label>
+        <input id="password" type="password" placeholder="อย่างน้อย 8 ตัวอักษร" minlength="8" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label for="confirm">ยืนยันรหัสผ่านใหม่</label>
+        <input id="confirm" type="password" placeholder="กรอกรหัสผ่านอีกครั้ง" autocomplete="new-password">
+      </div>
+      <p class="error" id="err" role="alert" hidden></p>
+      <button class="btn" type="submit">ตั้งรหัสผ่านใหม่</button>
+    </form>
+
+    <div class="spacer"></div>
+    <div class="home-bar"></div>
+  </main>
+  <script>
+    const form = document.getElementById("forgotForm");
+    const err = document.getElementById("err");
+    const show = (msg) => { err.textContent = msg; err.hidden = false; };
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+      const confirm = document.getElementById("confirm").value;
+
+      if (!email || !password || !confirm) return show("กรุณากรอกข้อมูลให้ครบทุกช่อง");
+      if (password.length < 8) return show("รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร");
+      if (password !== confirm) return show("รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน");
+
+      try {
+        const accounts = JSON.parse(localStorage.getItem("accounts")) || {};
+        if (!accounts[email]) return show("ไม่พบบัญชีนี้ กรุณาตรวจสอบอีเมลหรือสมัครสมาชิก");
+        accounts[email].password = password;
+        localStorage.setItem("accounts", JSON.stringify(accounts));
+      } catch (_) {
+        return show("ไม่สามารถบันทึกรหัสผ่านได้ กรุณาเปิดใช้งาน localStorage ในเบราว์เซอร์");
+      }
+      location.href = "login.html?reset=1";
+    });
+  </script>
+</body>
+</html>

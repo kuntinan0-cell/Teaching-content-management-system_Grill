@@ -1,0 +1,105 @@
+/* ขยายหน้าจอให้เหมาะกับเว็บไซต์ (แท็บเล็ต / เดสก์ท็อป)
+   มือถือ (< 768px) คงหน้าตาเดิมทั้งหมด
+   วางไฟล์นี้ในโฟลเดอร์ css/ ข้างกับ login.css, home.css ฯลฯ */
+
+@media (min-width: 768px) {
+
+  /* ---------- พื้นฐาน: ให้เนื้อหากว้างเต็มแบบเว็บ ---------- */
+  body { background: var(--bg, #f3f7f8); align-items: flex-start; }
+  .screen {
+    max-width: 1040px;
+    min-height: 100vh;
+    padding: 92px 40px 56px;
+    background: transparent;
+  }
+
+  /* ---------- แถบเมนูล่าง → แถบเมนูบนแบบเว็บ ---------- */
+  .nav {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 24px;
+    border-top: 0;
+    border-bottom: 1px solid var(--line, #dbe5e8);
+    z-index: 20;
+  }
+  .nav a {
+    flex: none;
+    flex-direction: row;
+    gap: 8px;
+    padding: 9px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .nav a:hover { background: #eef4f5; }
+  .nav a.active { background: var(--note-bg, #e3f2ee); }
+  .nav svg { width: 20px; height: 20px; }
+
+  /* ---------- หน้าที่มีเมนู: หัวข้อใหญ่ขึ้น ---------- */
+  .page-home h1,
+  .page-history h1,
+  .page-account h1 { font-size: 30px; }
+
+  /* ---------- home: ซ้าย = คาบปัจจุบัน / ขวา = สถิติ + วิชาถัดไป ---------- */
+  .page-home .screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: repeat(6, auto) 1fr;
+    column-gap: 28px;
+    align-content: start;
+  }
+  .page-home .date,
+  .page-home h1,
+  .page-home .sid,
+  .page-home .location { grid-column: 1 / -1; }
+  .page-home .live {
+    grid-column: 1;
+    grid-row: 5 / 8;
+    align-self: start;
+    padding: 24px;
+    margin-bottom: 0;
+  }
+  .page-home .live .btn { max-width: 360px; }
+  .page-home .stats   { grid-column: 2; grid-row: 5; }
+  .page-home .section-head { grid-column: 2; grid-row: 6; }
+  .page-home .next    { grid-column: 2; grid-row: 7; align-self: start; }
+
+  /* ---------- history: รายการเรียงหลายคอลัมน์ ---------- */
+  .page-history .summary { padding: 24px 28px; }
+  .page-history .filters { max-width: 480px; }
+  .page-history .list { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  .page-history .btn { max-width: 320px; margin: 0 auto; }
+
+  /* ---------- scan / success / account: คอลัมน์กลางที่กว้างขึ้น ---------- */
+  .page-scan .screen { max-width: 760px; }
+  .page-scan .camera { height: 380px; }
+  .page-success .screen,
+  .page-account .screen { max-width: 680px; }
+
+  /* ---------- login / register / forgot: การ์ดกลางหน้าจอ ---------- */
+  body.page-auth { align-items: center; padding: 40px 20px; background: #e8eef0; }
+  .page-auth .screen {
+    max-width: 480px;
+    min-height: 0;
+    padding: 40px 36px 36px;
+    background: var(--card, #fff);
+    border-radius: 24px;
+    box-shadow: 0 8px 32px rgba(18, 48, 58, .10);
+  }
+  .page-auth .spacer,
+  .page-auth .home-bar { display: none; }
+}
+
+/* จอกว้างมาก */
+@media (min-width: 1280px) {
+  .screen { max-width: 1120px; }
+  .page-scan .screen { max-width: 800px; }
+  .page-success .screen,
+  .page-account .screen { max-width: 720px; }
+  .page-auth .screen { max-width: 480px; }
+}

@@ -6,12 +6,13 @@
 <title>หน้าหลัก</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body class="page-home">
   <main class="screen">
     <p class="date">อังคาร 24 พฤศจิกายน 2569</p>
-    <h1>สวัสดี, ณัฐวุฒิ</h1>
-    <p class="sid">รหัสนักศึกษา 67010001</p>
+    <h1 id="hello">สวัสดี, ณัฐวุฒิ</h1>
+    <p class="sid" id="sid">รหัสนักศึกษา 67010001</p>
 
     <div class="location">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
@@ -59,11 +60,22 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
         ประวัติ
       </a>
-      <a href="#">
+      <a href="account.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
         บัญชี
       </a>
     </nav>
   </main>
+  <script>
+    // ใช้ชื่อและรหัสจากบัญชีที่ล็อกอินอยู่ (ถ้ามี)
+    try {
+      const accounts = JSON.parse(localStorage.getItem("accounts")) || {};
+      const u = accounts[sessionStorage.getItem("currentUser")];
+      if (u) {
+        document.getElementById("hello").textContent = "สวัสดี, " + u.name.split(/\s+/)[0];
+        document.getElementById("sid").textContent = "รหัสนักศึกษา " + u.sid;
+      }
+    } catch (_) {}
+  </script>
 </body>
 </html>

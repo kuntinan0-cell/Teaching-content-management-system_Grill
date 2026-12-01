@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>บัญชีของฉัน</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/account.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="page-account">
+  <main class="screen">
+    <h1>บัญชีของฉัน</h1>
+    <p class="sub">ข้อมูลและการเข้าใช้งานของคุณ</p>
+
+    <section class="profile">
+      <span class="avatar" id="avatar" aria-hidden="true">ณ</span>
+      <div>
+        <b id="name">ณัฐวุฒิ ศรีสวัสดิ์</b>
+        <p id="meta">67010001 • nattawut@university.ac.th</p>
+      </div>
+    </section>
+
+    <dl class="info">
+      <div><dt>บทบาท</dt><dd>นักศึกษา</dd></div>
+      <div><dt>ภาคเรียนปัจจุบัน</dt><dd>2 / 2569</dd></div>
+    </dl>
+
+    <a class="btn-link" href="admin.html">ไปหน้าผู้ดูแลระบบ</a>
+    <button class="btn-out" type="button" id="logout">ออกจากระบบ</button>
+    <p class="note">ข้อมูลบัญชีเก็บไว้ในเบราว์เซอร์เครื่องนี้</p>
+
+    <nav class="nav" aria-label="เมนูหลัก">
+      <a href="home.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        หน้าหลัก
+      </a>
+      <a href="scan.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01" stroke-width="2.6"/></svg>
+        สแกน QR
+      </a>
+      <a href="history.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+        ประวัติ
+      </a>
+      <a href="account.html" class="active" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        บัญชี
+      </a>
+    </nav>
+  </main>
+  <script>
+    // แสดงข้อมูลบัญชีที่ล็อกอินอยู่ และออกจากระบบ
+    try {
+      const accounts = JSON.parse(localStorage.getItem("accounts")) || {};
+      const u = accounts[sessionStorage.getItem("currentUser")];
+      if (u) {
+        document.getElementById("name").textContent = u.name;
+        document.getElementById("meta").textContent = u.sid + " • " + u.email;
+        document.getElementById("avatar").textContent = u.name.trim().charAt(0);
+      }
+    } catch (_) {}
+    document.getElementById("logout").addEventListener("click", () => {
+      try { sessionStorage.removeItem("currentUser"); } catch (_) {}
+      location.href = "login.html";
+    });
+  </script>
+</body>
+</html>

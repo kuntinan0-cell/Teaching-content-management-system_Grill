@@ -6,8 +6,9 @@
 <title>เข้าเรียน • Check-in</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/login.css">
+<link rel="stylesheet" href="css/responsive.css">
 </head>
-<body>
+<body class="page-login page-auth">
   <main class="screen">
     <div class="brand">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -32,8 +33,8 @@
         <input id="password" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password">
       </div>
       <p class="error" id="err" role="alert" hidden></p>
-      <a class="forgot" href="#">ลืมรหัสผ่าน?</a>
-      <button class="btn btn-primary" type="submit" href="admin.html">เข้าสู่ระบบ</button>
+      <a class="forgot" href="forgot.html">ลืมรหัสผ่าน?</a>
+      <button class="btn btn-primary" type="submit">เข้าสู่ระบบ</button>
     </form>
 
     <p class="no-account">ยังไม่มีบัญชีใช่ไหม?</p>
@@ -44,6 +45,8 @@
       ใช้ตำแหน่งเฉพาะตอนเช็กชื่อ เพื่อยืนยันว่าคุณอยู่ในพื้นที่ที่ผู้สอนกำหนด
     </div>
 
+    <a class="admin-link" href="admin.html">สำหรับผู้ดูแลระบบ →</a>
+
     <div class="spacer"></div>
     <div class="home-bar"></div>
   </main>
@@ -52,8 +55,11 @@
     const err = document.getElementById("err");
     const show = (msg) => { err.textContent = msg; err.hidden = false; };
 
-    if (new URLSearchParams(location.search).get("registered") === "1") {
-      document.getElementById("notice").hidden = false;
+    const params = new URLSearchParams(location.search);
+    if (params.get("registered") === "1" || params.get("reset") === "1") {
+      const n = document.getElementById("notice");
+      if (params.get("reset") === "1") n.textContent = "ตั้งรหัสผ่านใหม่สำเร็จ! กรุณาเข้าสู่ระบบ";
+      n.hidden = false;
     }
 
     form.addEventListener("submit", (e) => {

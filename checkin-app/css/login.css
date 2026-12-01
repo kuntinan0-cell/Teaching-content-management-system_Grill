@@ -152,3 +152,7 @@ input:focus {
 .notice { color: var(--brand-dark); background: #e3f2ee; }
 .error[hidden], .notice[hidden] { display: none; }
 .spacer { flex: 1; min-height: 24px; }
+
+.admin-link { align-self: center; margin-top: 18px; font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; }
+.admin-link:hover { color: var(--brand); text-decoration: underline; }
+.admin-link:focus-visible { outline: 3px solid rgba(15,122,104,.4); outline-offset: 2px; }
