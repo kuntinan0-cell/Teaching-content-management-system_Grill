@@ -226,7 +226,7 @@
       <b id="timer">04:32</b>
     </div>
 
-    <div class="camera" role="img" aria-label="กล้องพร้อมสแกน QR Code">
+    <div class="camera" role="link" tabindex="0" aria-label="กล้องพร้อมสแกน QR Code (กดเพื่อจำลองการสแกนสำเร็จ)" onclick="location.href='success.html'" onkeydown="if(event.key==='Enter')location.href='success.html'" style="cursor:pointer">
       <span class="ready">กล้องพร้อมสแกน</span>
       <div class="frame"><i></i><i></i><i></i><i></i></div>
       <div class="scanline"></div>
@@ -253,11 +253,11 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
         หน้าหลัก
       </a>
-      <a href="#" class="active" aria-current="page">
+      <a href="scan.html" class="active" aria-current="page">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01" stroke-width="2.6"/></svg>
         สแกน QR
       </a>
-      <a href="#">
+      <a href="history.html">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
         ประวัติ
       </a>

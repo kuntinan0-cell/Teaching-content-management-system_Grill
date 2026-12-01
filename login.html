@@ -164,7 +164,7 @@
     <h1>ทุกคาบเรียน<br>เริ่มต้นได้ในสแกนเดียว</h1>
     <p class="sub">เช็กชื่อได้ง่าย พร้อมดูการเข้าเรียนของคุณ<br>ได้ทุกที่ ในทีเดียว</p>
 
-    <form onsubmit="event.preventDefault()" style="display:flex;flex-direction:column;">
+    <form onsubmit="event.preventDefault(); location.href='home.html'" style="display:flex;flex-direction:column;">
       <div class="field">
         <label for="email">อีเมลมหาวิทยาลัย</label>
         <input id="email" type="email" placeholder="student@university.ac.th" autocomplete="email">
@@ -178,7 +178,7 @@
     </form>
 
     <p class="no-account">ยังไม่มีบัญชีใช่ไหม?</p>
-    <a class="btn btn-secondary" href="#">สมัครสมาชิก</a>
+    <a class="btn btn-secondary" href="register.html">สมัครสมาชิก</a>
 
     <div class="privacy">
       <strong>ความเป็นส่วนตัวก่อน</strong>
