@@ -138,17 +138,6 @@
     outline: 3px solid rgba(15,122,104,.4);
     outline-offset: 2px;
   }
-  .error, .notice {
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.5;
-    padding: 10px 12px;
-    border-radius: 10px;
-    margin-bottom: 14px;
-  }
-  .error { color: #b5432f; background: #fbe0da; }
-  .notice { color: var(--brand-dark); background: #e3f2ee; }
-  .error[hidden], .notice[hidden] { display: none; }
   .spacer { flex: 1; min-height: 24px; }
   .home-bar {
     width: 110px;
@@ -170,7 +159,7 @@
     <h1>สร้างบัญชีนักศึกษา</h1>
     <p class="sub">พร้อมเข้าเรียน เริ่มจากข้อมูลของคุณ</p>
 
-    <form id="regForm" novalidate>
+    <form onsubmit="event.preventDefault(); location.href='home.html'">
       <div class="field">
         <label for="name">ชื่อ–นามสกุล</label>
         <input id="name" type="text" placeholder="ชื่อและนามสกุลจริง" autocomplete="name">
@@ -197,46 +186,11 @@
         <span>ฉันยอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัว</span>
       </label>
 
-      <p class="error" id="err" role="alert" hidden></p>
       <button class="btn" type="submit">สมัครสมาชิก</button>
     </form>
 
     <div class="spacer"></div>
     <div class="home-bar"></div>
   </main>
-  <script>
-    const form = document.getElementById("regForm");
-    const err = document.getElementById("err");
-    const show = (msg) => { err.textContent = msg; err.hidden = false; };
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      err.hidden = true;
-
-      const name = document.getElementById("name").value.trim();
-      const sid = document.getElementById("sid").value.trim();
-      const email = document.getElementById("email").value.trim().toLowerCase();
-      const password = document.getElementById("password").value;
-      const confirm = document.getElementById("confirm").value;
-      const agreed = form.querySelector('.consent input').checked;
-
-      if (!name || !sid || !email || !password || !confirm) return show("กรุณากรอกข้อมูลให้ครบทุกช่อง");
-      if (!/^\d+$/.test(sid)) return show("รหัสนักศึกษาต้องเป็นตัวเลขเท่านั้น");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show("รูปแบบอีเมลไม่ถูกต้อง");
-      if (password.length < 8) return show("รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร");
-      if (password !== confirm) return show("รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน");
-      if (!agreed) return show("กรุณายอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัว");
-
-      try {
-        const accounts = JSON.parse(localStorage.getItem("accounts")) || {};
-        if (accounts[email]) return show("อีเมลนี้ถูกใช้สมัครแล้ว กรุณาเข้าสู่ระบบ");
-        accounts[email] = { name, sid, email, password };
-        localStorage.setItem("accounts", JSON.stringify(accounts));
-      } catch (_) {
-        return show("ไม่สามารถบันทึกบัญชีได้ กรุณาเปิดใช้งาน localStorage ในเบราว์เซอร์");
-      }
-      location.href = "login.html?registered=1";
-    });
-  </script>
 </body>
 </html>
