@@ -1,0 +1,79 @@
+/* decor.css — ตกแต่งพื้นที่ว่างด้านข้างบนจอกว้าง (แท็บเล็ต / เดสก์ท็อป)
+   มือถือ (< 768px) ไม่เปลี่ยนแปลง
+   ถูก @import จาก responsive.css (หน้านักศึกษา) และ admin.css (หน้าผู้ดูแล)
+   ลบบรรทัด @import ออกเมื่อไหร่ก็ได้เพื่อปิดการตกแต่งทั้งหมด */
+
+@media (min-width: 768px) {
+
+  /* ---------- พื้นหลัง: ไล่สีอ่อนแทนสีเรียบ ---------- */
+  html body:not(.auth-split) {
+    background: linear-gradient(160deg, #f6faf9 0%, #eaf3f3 55%, #e3eff0 100%) fixed;
+  }
+
+  /* ---------- ชั้นที่ 1: ลายจุด จางหายไปทางกลางจอ (เห็นเฉพาะขอบ) ---------- */
+  body:not(.auth-split)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(15, 122, 104, .20) 1.3px, transparent 1.7px);
+    background-size: 24px 24px;
+    -webkit-mask-image: radial-gradient(ellipse 62% 75% at 50% 50%, transparent 38%, #000 100%);
+            mask-image: radial-gradient(ellipse 62% 75% at 50% 50%, transparent 38%, #000 100%);
+  }
+
+  /* ---------- ชั้นที่ 2: วงแหวนเส้นบาง + แสงสีนุ่มที่มุมจอ ---------- */
+  body:not(.auth-split)::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 100% 0, transparent 299px, rgba(15,122,104,.16) 300px, rgba(15,122,104,.16) 302px, transparent 303px),
+      radial-gradient(circle at 100% 0, transparent 419px, rgba(15,122,104,.10) 420px, rgba(15,122,104,.10) 422px, transparent 423px),
+      radial-gradient(circle at 0 100%, transparent 249px, rgba(15,122,104,.16) 250px, rgba(15,122,104,.16) 252px, transparent 253px),
+      radial-gradient(circle at 0 100%, transparent 369px, rgba(15,122,104,.10) 370px, rgba(15,122,104,.10) 372px, transparent 373px),
+      radial-gradient(560px 560px at 0 0,       rgba(15,122,104,.15),  transparent 70%),
+      radial-gradient(480px 480px at 100% 14%,  rgba(245,180,90,.16),  transparent 70%),
+      radial-gradient(600px 600px at 100% 100%, rgba(15,122,104,.14),  transparent 70%),
+      radial-gradient(460px 460px at 0 90%,     rgba(127,224,200,.24), transparent 70%);
+  }
+
+  /* ---------- เมนูบน: โปร่งแสงเล็กน้อยให้เห็นพื้นหลังผ่าน ---------- */
+  .nav {
+    background: rgba(255, 255, 255, .86);
+    -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+    box-shadow: 0 2px 14px rgba(18, 48, 58, .05);
+  }
+
+  /* ---------- การ์ดลอยจากพื้นหลังเล็กน้อย ---------- */
+  .stat, .next, .item, .info, .profile, .detail, .summary, .live, .range,
+  .card, .period, .notice {
+    box-shadow: 0 2px 12px rgba(18, 48, 58, .06);
+  }
+}
+
+/* ---------- ชั้นที่ 3: ไอคอนเล็กๆ ริมจอ (เฉพาะจอกว้างที่มีที่ว่างจริง) ---------- */
+@media (min-width: 1400px) {
+  html {
+    --ic-qr:  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%230f7a68' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 22V12a4 4 0 0 1 4-4h10M42 8h10a4 4 0 0 1 4 4v10M56 42v10a4 4 0 0 1-4 4H42M22 56H12a4 4 0 0 1-4-4V42'/%3E%3Cpath d='M26 26h2M36 26h2M26 36h2M36 36h2' stroke-width='5'/%3E%3C/svg%3E");
+    --ic-pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%230f7a68' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 58s18-15 18-31a18 18 0 1 0-36 0c0 16 18 31 18 31z'/%3E%3Ccircle cx='32' cy='27' r='6'/%3E%3C/svg%3E");
+    --ic-chk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%230f7a68' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='32' r='24'/%3E%3Cpath d='M21 33l8 8 15-17'/%3E%3C/svg%3E");
+    --ic-bar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%230f7a68' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 50V34M28 50V16M42 50V26M56 50V8M6 56h54'/%3E%3C/svg%3E");
+  }
+  html:not(:has(body.auth-split))::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .2;
+    background-image: var(--ic-qr), var(--ic-pin), var(--ic-chk), var(--ic-bar);
+    background-repeat: no-repeat;
+    background-size: 84px, 72px, 64px, 76px;
+    background-position: left 3% top 26%, right 3% top 20%, left 4.5% bottom 18%, right 4.5% bottom 22%;
+  }
+}
