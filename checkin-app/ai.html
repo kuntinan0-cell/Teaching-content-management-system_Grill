@@ -7,6 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/admin.css">
 <link rel="stylesheet" href="css/ai.css">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<script src="js/theme.js"></script>
 </head>
 <body>
   <div class="layout">
@@ -104,7 +106,7 @@
         </aside>
       </div>
 
-      <p class="foot">ข้อมูลและคำตอบเป็นตัวอย่างจำลองสำหรับแสดงผล ยังไม่ได้เชื่อมต่อกับโมเดล AI จริง</p>
+      <p class="foot" id="foot">ข้อมูลและคำตอบเป็นตัวอย่างจำลองสำหรับแสดงผล ยังไม่ได้เชื่อมต่อกับโมเดล AI จริง</p>
     </main>
   </div>
 
@@ -150,6 +152,17 @@
       d.innerHTML = h + "</div>";
       log.appendChild(d); scroll();
     }
+    // ถามผ่านเซิร์ฟเวอร์ (server.js) ถ้าใช้ไม่ได้ จะตอบด้วยข้อมูลจำลองด้านบนแทน
+    const history = [];
+    async function askServer(text) {
+      const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, history: history.slice(-6) }) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const d = await r.json();
+      if (!d.reply) throw new Error("empty");
+      return d.reply;
+    }
+    const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
     function ask(text) {
       text = text.trim(); if (!text) return;
       addUser(text);
@@ -158,8 +171,15 @@
       typing.innerHTML = '<span class="ai-dot sm" aria-hidden="true">AI</span><div class="bubble typing" aria-label="AI กำลังพิมพ์"><i></i><i></i><i></i></div>';
       log.appendChild(typing); scroll();
       const low = text.toLowerCase();
-      const hit = KB.find(e => e.k.some(w => low.includes(w))) || FALLBACK;
-      setTimeout(() => { typing.remove(); addAI(hit); }, 700);
+      const kb = KB.find(e => e.k.some(w => low.includes(w)));
+      askServer(text).then(reply => {
+        typing.remove();
+        history.push({ role: "user", content: text }, { role: "assistant", content: reply });
+        addAI({ t: fmt(reply), s: null, a: kb ? kb.a : null });
+        document.getElementById("foot").textContent = "คำตอบสร้างโดยโมเดล AI ผ่านเซิร์ฟเวอร์ของระบบ ควรตรวจสอบข้อมูลสำคัญที่หน้ารายงานก่อนใช้งานจริง";
+      }).catch(() => {
+        setTimeout(() => { typing.remove(); addAI(kb || FALLBACK); }, 700);
+      });
     }
     form.addEventListener("submit", e => { e.preventDefault(); const v = input.value; input.value = ""; ask(v); });
     document.getElementById("chips").addEventListener("click", e => {
