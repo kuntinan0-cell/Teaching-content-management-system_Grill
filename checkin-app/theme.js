@@ -4,11 +4,11 @@
   var KEY = "checkin-theme", root = document.documentElement;
 
   var PRESETS = [
-    { name: "เขียวมรกต", hex: "#0f7a68", full: { dark: "#0b6354", deep: "#123941", note: "#e3f2ee", mint: "#7fe0c8", light: "#12907b", soft: "#8cd0c0" } },
-    { name: "ฟ้าคราม", hex: "#1f6fd1" },
-    { name: "ม่วงลาเวนเดอร์", hex: "#6d4fc2" },
-    { name: "ส้มอบอุ่น", hex: "#c2590a" },
-    { name: "ชมพูกุหลาบ", hex: "#c23a66" }
+    { name: "เขียวสด", hex: "#00866e", full: { dark: "#006b58", deep: "#0a3b3f", note: "#d6f5ec", mint: "#5eead4", light: "#10a58a", soft: "#7ddbc6", accent: "#ff8a3d" } },
+    { name: "ฟ้าสด", hex: "#1e63e9", full: { accent: "#ffb020" } },
+    { name: "ม่วงสด", hex: "#6a3fd6", full: { accent: "#ffb020" } },
+    { name: "ส้มสด", hex: "#d4540a", full: { accent: "#12a58c" } },
+    { name: "ชมพูสด", hex: "#d6246e", full: { accent: "#ffb020" } }
   ];
 
   function toRgb(h) {
@@ -32,7 +32,8 @@
       note: mix(hex, "#ffffff", .89),
       mint: mix(hex, "#ffffff", .55),
       light: mix(hex, "#ffffff", .12),
-      soft: mix(hex, "#ffffff", .5)
+      soft: mix(hex, "#ffffff", .5),
+      accent: "#ff8a3d"
     };
     if (full) for (var k in full) p[k] = full[k];
     return p;
@@ -46,10 +47,11 @@
     s.setProperty("--mint", p.mint);
     s.setProperty("--brand-light", p.light);
     s.setProperty("--soft", p.soft);
+    s.setProperty("--accent", p.accent);
     s.setProperty("--brand-rgb", toRgb(p.brand).join(" "));
   }
   function clear() {
-    ["--brand", "--brand-dark", "--dark", "--note-bg", "--mint", "--brand-light", "--soft", "--brand-rgb"]
+    ["--brand", "--brand-dark", "--dark", "--note-bg", "--mint", "--brand-light", "--soft", "--accent", "--brand-rgb"]
       .forEach(function (k) { root.style.removeProperty(k); });
   }
   function save(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (_) {} }
@@ -57,7 +59,8 @@
 
   // ใช้ธีมที่บันทึกไว้ทันที (ก่อนหน้าจอวาดภาพ จะได้ไม่กะพริบ)
   var saved = load();
-  if (saved && saved.hex) apply(saved.hex, saved.i >= 0 && PRESETS[saved.i] ? PRESETS[saved.i].full : null);
+  var sp = saved && saved.i >= 0 ? PRESETS[saved.i] : null;
+  if (sp) apply(sp.hex, sp.full); else if (saved && saved.hex) apply(saved.hex);
 
   function build() {
     var css = document.createElement("style");
@@ -90,7 +93,7 @@
       '<button type="button" class="tp-reset">คืนค่าเดิม</button>';
 
     var row = pop.querySelector(".tp-row"), pick = pop.querySelector("input"), sws = [];
-    pick.value = (saved && saved.hex) || PRESETS[0].hex;
+    pick.value = (sp && sp.hex) || (saved && saved.hex) || PRESETS[0].hex;
 
     function mark(i) { sws.forEach(function (b, j) { b.setAttribute("aria-pressed", String(j === i)); }); }
     PRESETS.forEach(function (p, i) {
