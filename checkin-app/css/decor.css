@@ -3,11 +3,17 @@
    --brand --brand-dark --dark --note-bg --mint --brand-light --soft --brand-rgb
    ถ้าไม่ใช้ theme.js ก็แก้ค่าเริ่มต้นด้านล่างได้เลย */
 
-:root {
-  --brand-rgb: 15 122 104;
-  --mint: #7fe0c8;
-  --brand-light: #12907b;
-  --soft: #8cd0c0;
+/* สีเริ่มต้นแบบสดขึ้น (html:root หนักกว่า :root ในไฟล์อื่น จึงทับได้) */
+html:root {
+  --brand: #00866e;
+  --brand-dark: #006b58;
+  --dark: #0a3b3f;
+  --note-bg: #d6f5ec;
+  --brand-rgb: 0 134 110;
+  --mint: #5eead4;
+  --brand-light: #10a58a;
+  --soft: #7ddbc6;
+  --accent: #ff8a3d;
 }
 
 /* ---------- ผูกสีที่เคยเขียนตายตัวเข้ากับตัวแปรธีม (ทุกขนาดจอ) ---------- */
@@ -56,13 +62,13 @@ body .auth-hero {
     z-index: -3;
     pointer-events: none;
     background:
-      radial-gradient(circle at 100% 0, transparent 299px, rgb(var(--brand-rgb) / .16) 300px, rgb(var(--brand-rgb) / .16) 302px, transparent 303px),
-      radial-gradient(circle at 100% 0, transparent 419px, rgb(var(--brand-rgb) / .10) 420px, rgb(var(--brand-rgb) / .10) 422px, transparent 423px),
-      radial-gradient(circle at 0 100%, transparent 249px, rgb(var(--brand-rgb) / .16) 250px, rgb(var(--brand-rgb) / .16) 252px, transparent 253px),
-      radial-gradient(circle at 0 100%, transparent 369px, rgb(var(--brand-rgb) / .10) 370px, rgb(var(--brand-rgb) / .10) 372px, transparent 373px),
-      radial-gradient(560px 560px at 0 0,       rgb(var(--brand-rgb) / .15), transparent 70%),
-      radial-gradient(480px 480px at 100% 14%,  rgb(var(--brand-rgb) / .10), transparent 70%),
-      radial-gradient(600px 600px at 100% 100%, rgb(var(--brand-rgb) / .14), transparent 70%),
+      radial-gradient(circle at 100% 0, transparent 299px, rgb(var(--brand-rgb) / .24) 300px, rgb(var(--brand-rgb) / .24) 302px, transparent 303px),
+      radial-gradient(circle at 100% 0, transparent 419px, rgb(var(--brand-rgb) / .15) 420px, rgb(var(--brand-rgb) / .15) 422px, transparent 423px),
+      radial-gradient(circle at 0 100%, transparent 249px, rgb(var(--brand-rgb) / .24) 250px, rgb(var(--brand-rgb) / .24) 252px, transparent 253px),
+      radial-gradient(circle at 0 100%, transparent 369px, rgb(var(--brand-rgb) / .15) 370px, rgb(var(--brand-rgb) / .15) 372px, transparent 373px),
+      radial-gradient(560px 560px at 0 0,       rgb(var(--brand-rgb) / .24), transparent 70%),
+      radial-gradient(480px 480px at 100% 14%,  rgb(var(--brand-rgb) / .24), transparent 70%),
+      radial-gradient(600px 600px at 100% 100%, rgb(var(--brand-rgb) / .22), transparent 70%),
       radial-gradient(460px 460px at 0 90%,     color-mix(in srgb, var(--mint) 30%, transparent), transparent 70%);
   }
 
@@ -104,4 +110,65 @@ body .auth-hero {
     -webkit-mask-position: left 3% top 26%, right 3% top 20%, left 4.5% bottom 18%, right 4.5% bottom 22%;
             mask-position: left 3% top 26%, right 3% top 20%, left 4.5% bottom 18%, right 4.5% bottom 22%;
   }
+}
+
+
+/* =====================================================================
+   ชั้น "สีโดดเด่น": ไล่สีบนการ์ดหลัก, ปุ่มเด่นสีส้ม, เมนูที่เลือกเป็นสีเต็ม
+   ===================================================================== */
+
+/* การ์ดสีเข้มหลัก: ไล่สีมีมิติ + เรืองแสงสีธีม */
+body .live, body .summary, body .bar-dark {
+  background:
+    radial-gradient(circle at 100% 0, rgb(var(--brand-rgb) / .70), transparent 58%),
+    linear-gradient(145deg, var(--dark), color-mix(in srgb, var(--brand) 38%, var(--dark)));
+  box-shadow: 0 14px 34px rgb(var(--brand-rgb) / .30);
+}
+
+/* ปุ่มหลักบนการ์ดเข้ม (สแกน QR / ดู QR) เป็นสี accent ให้เห็นชัด */
+body .live .btn {
+  background: var(--accent);
+  color: #2b1600;
+  font-weight: 700;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+body .live .btn:hover { background: var(--accent); filter: brightness(1.08); }
+
+/* ปุ่มหลักอื่นๆ: ไล่สี + เงา */
+body :is(.btn-primary, .page-forgot .btn, .page-register .btn, .content .btn, .form-card .btn):not(.btn-ghost, .btn-outline, .live .btn) {
+  background-image: linear-gradient(135deg, var(--brand-light), var(--brand));
+  box-shadow: 0 6px 16px rgb(var(--brand-rgb) / .30);
+}
+
+/* ป้าย "กำลังเปิดเช็กชื่อ" มีจุดกะพริบ */
+.badge-open::before {
+  content: "";
+  display: inline-block;
+  width: 7px; height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--brand-light);
+  animation: live-pulse 1.6s ease-out infinite;
+}
+@keyframes live-pulse {
+  0%   { box-shadow: 0 0 0 0 rgb(var(--brand-rgb) / .55); }
+  100% { box-shadow: 0 0 0 8px rgb(var(--brand-rgb) / 0); }
+}
+@media (prefers-reduced-motion: reduce) { .badge-open::before { animation: none; } }
+
+/* การ์ดตัวเลข: แถบสีด้านบน + ตัวเลขใหญ่ขึ้น */
+body .stat { border-top: 4px solid var(--brand); }
+body .stat.absent { border-top-color: #d6492f; }
+body .page-home .stat b { font-size: 30px; }
+
+/* เมนูผู้ดูแลที่เลือกอยู่: สีเต็ม ตัวอักษรขาว + แถบสีบนหัวหน้า */
+body .menu a.active { background: var(--brand); color: #fff; }
+body .menu a.active span { color: rgba(255, 255, 255, .8); }
+body .topbar { border-top: 4px solid var(--brand); }
+
+@media (min-width: 768px) {
+  /* เมนูบนของฝั่งนักศึกษา: ปุ่มที่เลือกอยู่เป็นสีเต็ม + เส้นสีใต้แถบ */
+  body .nav { border-bottom: 3px solid var(--brand); }
+  body .nav a.active { background: var(--brand); color: #fff; }
+  body .nav a:hover:not(.active) { background: var(--note-bg); }
 }
