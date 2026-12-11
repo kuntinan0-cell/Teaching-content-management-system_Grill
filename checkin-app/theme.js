@@ -38,6 +38,15 @@
     if (full) for (var k in full) p[k] = full[k];
     return p;
   }
+
+  // favicon เปลี่ยนสีตามธีม
+  function setIcon(c1, c2) {
+    var g = '<path d="M8 22V12a4 4 0 0 1 4-4h10M42 8h10a4 4 0 0 1 4 4v10M56 42v10a4 4 0 0 1-4 4H42M22 56H12a4 4 0 0 1-4-4V42"/><path d="M22 33l8 8 14-16"/>';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><g transform="translate(8 8) scale(.75)" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' + g + '</g></svg>';
+    var l = document.querySelector('link[rel="icon"]');
+    if (!l) { l = document.createElement("link"); l.rel = "icon"; l.type = "image/svg+xml"; document.head.appendChild(l); }
+    l.href = "data:image/svg+xml," + encodeURIComponent(svg);
+  }
   function apply(hex, full) {
     var p = palette(hex, full), s = root.style;
     s.setProperty("--brand", p.brand);
@@ -48,9 +57,11 @@
     s.setProperty("--brand-light", p.light);
     s.setProperty("--soft", p.soft);
     s.setProperty("--accent", p.accent);
+    setIcon(p.light, p.brand);
     s.setProperty("--brand-rgb", toRgb(p.brand).join(" "));
   }
   function clear() {
+    setIcon("#10a58a", "#00866e");
     ["--brand", "--brand-dark", "--dark", "--note-bg", "--mint", "--brand-light", "--soft", "--accent", "--brand-rgb"]
       .forEach(function (k) { root.style.removeProperty(k); });
   }
