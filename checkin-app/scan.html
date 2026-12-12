@@ -7,6 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/scan.css">
 <link rel="stylesheet" href="css/responsive.css">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<script src="js/theme.js"></script>
 </head>
 <body class="page-scan">
   <main class="screen">
@@ -24,27 +26,42 @@
       <b id="timer">04:32</b>
     </div>
 
-    <div class="camera" role="link" tabindex="0" aria-label="กล้องพร้อมสแกน QR Code (กดเพื่อจำลองการสแกนสำเร็จ)" onclick="location.href='success.html'" onkeydown="if(event.key==='Enter')location.href='success.html'" style="cursor:pointer">
-      <span class="ready">กล้องพร้อมสแกน</span>
+    <div class="camera">
+      <video id="cam" playsinline muted autoplay></video>
+      <span class="ready" id="camStatus">กำลังเปิดกล้อง…</span>
       <div class="frame"><i></i><i></i><i></i><i></i></div>
       <div class="scanline"></div>
       <div class="cross"></div>
-      <p class="hint">QR Code จะถูกอ่านโดยอัตโนมัติ</p>
+      <p class="hint" id="hint">QR Code จะถูกอ่านโดยอัตโนมัติ</p>
     </div>
+    <canvas id="cv" hidden></canvas>
+    <p class="scan-msg" id="msg" role="status" aria-live="polite" hidden></p>
 
-    <div class="range">
+    <div class="range" id="range">
       <div class="range-head">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
-        คุณอยู่ในรัศมีที่กำหนด
+        <span id="rangeTitle">กำลังตรวจสอบตำแหน่ง…</span>
       </div>
-      <p>ห่างจากห้องเรียน 38 ม. / รัศมี 100 ม.</p>
-      <div class="bar"><span></span></div>
+      <p id="rangeText">โปรดอนุญาตให้เว็บเข้าถึงตำแหน่งของคุณ</p>
+      <div class="bar"><span id="barFill" style="width:0"></span></div>
     </div>
 
     <div class="info">
       <p class="course">UX201 • การออกแบบประสบการณ์ผู้ใช้งาน<br>ห้อง A-402 • 09:00–12:00 น.</p>
       <p>ต้องเปิดกล้องและอยู่ในพื้นที่เรียนเพื่อเช็กชื่อ<br>นอกระยะหรือหมดเวลา จะไม่สามารถเช็กชื่อได้</p>
     </div>
+
+    <details class="tools">
+      <summary>ตัวเลือกสำหรับทดสอบ</summary>
+      <p>ใช้เมื่อไม่มีกล้อง หรือทดสอบนอกห้องเรียนจริง</p>
+      <div class="tool-row">
+        <label class="tool-btn">เลือกรูป QR จากเครื่อง<input type="file" id="qrFile" accept="image/*" hidden></label>
+        <button type="button" class="tool-btn" id="setCenter">ใช้ตำแหน่งปัจจุบันเป็นจุดศูนย์กลางห้อง</button>
+        <button type="button" class="tool-btn" id="resetCenter">คืนจุดศูนย์กลางเดิม</button>
+        <button type="button" class="tool-btn" id="clearLog">ล้างประวัติการสแกนทดสอบ</button>
+        <a class="tool-btn" href="success.html">จำลองสแกนสำเร็จ (โหมดสาธิต)</a>
+      </div>
+    </details>
 
     <nav class="nav" aria-label="เมนูหลัก">
       <a href="home.html">
@@ -66,18 +83,162 @@
     </nav>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <script>
-    // นับถอยหลังจาก 04:32
-    let left = 4 * 60 + 32;
-    const el = document.getElementById("timer");
-    const tick = () => {
-      const m = String(Math.floor(left / 60)).padStart(2, "0");
-      const s = String(left % 60).padStart(2, "0");
-      el.textContent = m + ":" + s;
-      if (left > 0) left--;
+    // ===== ค่าของรอบเช็กชื่อ (ในระบบจริงจะมาจากเซิร์ฟเวอร์) =====
+    const ACTIVE_ROUND = "UX201-241169";          // ต้องตรงกับ QR ในหน้า qr.html
+    const RADIUS = 100;                            // รัศมีที่อนุญาต (เมตร)
+    const DEFAULT_CENTER = { lat: 18.289427, lng: 99.482750 }; // วิทยาลัยเทคนิคลำปาง (จุดหมุดบน Longdo Map) — ปรับให้ตรงห้องจริงได้
+
+    const $ = id => document.getElementById(id);
+    const cam = $("cam"), cv = $("cv"), ctx = cv.getContext("2d", { willReadFrequently: true });
+    let stream = null, done = false, expired = false;
+    let pos = null, distance = null, accuracy = null, locError = null;
+
+    const getCenter = () => {
+      try { const c = JSON.parse(localStorage.getItem("roomCenter")); if (c && isFinite(c.lat) && isFinite(c.lng)) return c; } catch (_) {}
+      return DEFAULT_CENTER;
     };
-    tick();
-    setInterval(tick, 1000);
+    function haversine(a, b) {
+      const R = 6371000, r = x => x * Math.PI / 180;
+      const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    // ===== ข้อความแจ้งผล =====
+    let msgTimer;
+    function say(text, kind) {
+      const m = $("msg");
+      m.textContent = text; m.className = "scan-msg " + (kind || "ok"); m.hidden = false;
+      clearTimeout(msgTimer); msgTimer = setTimeout(() => { m.hidden = true; }, 4500);
+    }
+
+    // ===== ตำแหน่ง / รัศมี =====
+    function showRange() {
+      const box = $("range"), title = $("rangeTitle"), text = $("rangeText"), fill = $("barFill");
+      if (locError) {
+        box.classList.add("bad"); title.textContent = "ยังไม่ทราบตำแหน่งของคุณ"; text.textContent = locError; fill.style.width = "0";
+      } else if (distance == null) {
+        box.classList.remove("bad"); title.textContent = "กำลังตรวจสอบตำแหน่ง…"; text.textContent = "โปรดอนุญาตให้เว็บเข้าถึงตำแหน่งของคุณ"; fill.style.width = "0";
+      } else {
+        const inside = distance <= RADIUS;
+        box.classList.toggle("bad", !inside);
+        title.textContent = inside ? "คุณอยู่ในรัศมีที่กำหนด" : "คุณอยู่นอกรัศมีที่กำหนด";
+        text.textContent = "ห่างจากห้องเรียน " + (distance >= 1000 ? (distance / 1000).toFixed(1) + " กม." : Math.round(distance) + " ม.") + " / รัศมี " + RADIUS + " ม." +
+          (accuracy ? " (ความแม่นยำ ±" + Math.round(accuracy) + " ม.)" : "");
+        fill.style.width = Math.min(100, distance / RADIUS * 100) + "%";
+      }
+    }
+    function startGeo() {
+      if (!navigator.geolocation) { locError = "อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง"; showRange(); return; }
+      navigator.geolocation.watchPosition(p => {
+        pos = { lat: p.coords.latitude, lng: p.coords.longitude }; accuracy = p.coords.accuracy;
+        locError = null; distance = haversine(pos, getCenter()); showRange();
+      }, e => {
+        distance = null;
+        locError = e.code === 1 ? "ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง กรุณาเปิดสิทธิ์ตำแหน่งในเบราว์เซอร์"
+                                : "ระบุตำแหน่งไม่ได้ในขณะนี้ (ลองเปิด GPS หรือย้ายไปที่โล่ง)";
+        showRange();
+      }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+    }
+
+    // ===== กล้อง + อ่าน QR =====
+    async function startCam() {
+      if (typeof jsQR === "undefined") { $("camStatus").textContent = "โหลดตัวอ่าน QR ไม่สำเร็จ"; $("hint").textContent = "ตรวจสอบอินเทอร์เน็ต แล้วรีเฟรชหน้านี้"; return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        $("camStatus").textContent = "เบราว์เซอร์นี้ใช้กล้องไม่ได้";
+        $("hint").textContent = "ต้องเปิดผ่าน localhost หรือ HTTPS • หรือเลือกรูป QR ในตัวเลือกทดสอบ"; return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+        cam.srcObject = stream; await cam.play();
+        $("camStatus").textContent = "กล้องพร้อมสแกน";
+        requestAnimationFrame(loop);
+      } catch (e) {
+        $("camStatus").textContent = e.name === "NotAllowedError" ? "ไม่ได้รับอนุญาตให้ใช้กล้อง" : "เปิดกล้องไม่ได้";
+        $("hint").textContent = "อนุญาตกล้องที่ไอคอนใกล้ช่อง URL แล้วรีเฟรช • หรือเลือกรูป QR ในตัวเลือกทดสอบ";
+      }
+    }
+    let last = 0, lockUntil = 0;
+    function loop(t) {
+      if (done || expired) return;
+      requestAnimationFrame(loop);
+      if (t - last < 120 || cam.readyState < 2 || !cam.videoWidth) return;
+      last = t;
+      const w = Math.min(480, cam.videoWidth), h = Math.round(cam.videoHeight * w / cam.videoWidth);
+      cv.width = w; cv.height = h; ctx.drawImage(cam, 0, 0, w, h);
+      const img = ctx.getImageData(0, 0, w, h);
+      const code = jsQR(img.data, w, h, { inversionAttempts: "dontInvert" });
+      if (code && code.data && t > lockUntil) { lockUntil = t + 2500; handle(code.data); }
+    }
+    function stopCam() { if (stream) stream.getTracks().forEach(tr => tr.stop()); }
+    window.addEventListener("pagehide", stopCam);
+
+    // ===== ตรวจ QR แล้วบันทึกการเช็กชื่อ =====
+    function handle(data) {
+      if (done) return;
+      const m = /^CHECKIN\|([A-Z0-9-]+)$/.exec(String(data).trim());
+      if (!m) return say("QR นี้ไม่ใช่ QR เช็กชื่อของระบบ", "bad");
+      if (m[1] !== ACTIVE_ROUND) return say("QR นี้เป็นของรอบอื่นหรือหมดอายุแล้ว", "bad");
+      if (expired) return say("หมดเวลาเช็กชื่อแล้ว", "bad");
+      if (locError || distance == null) return say("ยังไม่ทราบตำแหน่งของคุณ จึงเช็กชื่อไม่ได้", "bad");
+      if (distance > RADIUS) return say("คุณอยู่นอกรัศมี (ห่าง " + (distance >= 1000 ? (distance / 1000).toFixed(1) + " กม." : Math.round(distance) + " ม.") + " จากที่อนุญาต " + RADIUS + " ม.)", "bad");
+
+      let log = []; try { log = JSON.parse(localStorage.getItem("checkins")) || []; } catch (_) {}
+      let user = "guest"; try { user = sessionStorage.getItem("currentUser") || "guest"; } catch (_) {}
+      if (log.some(x => x.user === user && x.round === m[1])) return say("คุณเช็กชื่อรอบนี้ไปแล้ว ไม่สามารถสแกนซ้ำได้", "bad");
+
+      const rec = { user, round: m[1], at: new Date().toISOString(), distance: Math.round(distance) };
+      try { log.push(rec); localStorage.setItem("checkins", JSON.stringify(log)); sessionStorage.setItem("lastCheckin", JSON.stringify(rec)); } catch (_) {}
+      done = true; stopCam();
+      say("เช็กชื่อสำเร็จ กำลังไปหน้าถัดไป…", "ok");
+      setTimeout(() => { location.href = "success.html"; }, 600);
+    }
+
+    // ===== ตัวเลือกทดสอบ =====
+    $("qrFile").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      if (typeof jsQR === "undefined") return say("โหลดตัวอ่าน QR ไม่สำเร็จ", "bad");
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1000 / Math.max(img.width, img.height));
+        cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        const d = ctx.getImageData(0, 0, cv.width, cv.height);
+        const code = jsQR(d.data, cv.width, cv.height);
+        URL.revokeObjectURL(img.src);
+        code ? handle(code.data) : say("ไม่พบ QR Code ในรูปนี้", "bad");
+      };
+      img.src = URL.createObjectURL(f); e.target.value = "";
+    });
+    $("setCenter").addEventListener("click", () => {
+      if (!pos) return say("ยังไม่ทราบตำแหน่งปัจจุบัน", "bad");
+      try { localStorage.setItem("roomCenter", JSON.stringify(pos)); } catch (_) {}
+      distance = haversine(pos, pos); showRange(); say("ตั้งตำแหน่งนี้เป็นจุดศูนย์กลางห้องแล้ว");
+    });
+    $("resetCenter").addEventListener("click", () => {
+      try { localStorage.removeItem("roomCenter"); } catch (_) {}
+      if (pos) { distance = haversine(pos, getCenter()); showRange(); }
+      say("คืนจุดศูนย์กลางห้องเป็นค่าเดิมแล้ว");
+    });
+    $("clearLog").addEventListener("click", () => {
+      try { localStorage.removeItem("checkins"); } catch (_) {}
+      say("ล้างประวัติการสแกนทดสอบแล้ว");
+    });
+
+    // ===== นับถอยหลังจาก 04:32 =====
+    let left = 4 * 60 + 32;
+    const el = $("timer");
+    const tick = () => {
+      el.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+      if (left > 0) left--;
+      else if (!expired && !done) { expired = true; stopCam(); $("camStatus").textContent = "หมดเวลาเช็กชื่อ"; say("หมดเวลาเช็กชื่อแล้ว รีเฟรชหน้าเพื่อเริ่มรอบทดสอบใหม่", "bad"); }
+    };
+    tick(); setInterval(tick, 1000);
+
+    startGeo();
+    startCam();
   </script>
 </body>
 </html>

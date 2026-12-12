@@ -200,3 +200,22 @@ h1 { font-size: 22px; font-weight: 700; }
   outline: 3px solid rgba(15,122,104,.4);
   outline-offset: 2px;
 }
+
+/* ---- สแกนจริง: วิดีโอกล้อง ข้อความแจ้งผล ตัวเลือกทดสอบ ---- */
+.camera video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.8); }
+.scan-msg { padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; line-height: 1.5; margin-bottom: 14px; }
+.scan-msg.ok { background: var(--note-bg); color: var(--brand-dark); }
+.scan-msg.bad { background: #fbe0da; color: #b5432f; }
+.scan-msg[hidden] { display: none; }
+.range.bad { background: var(--warn-bg); color: var(--warn-ink); }
+.range.bad .range-head svg { color: var(--warn-ink); }
+.range.bad .bar { background: #f3d3a8; }
+.range.bad .bar span { background: var(--warn-ink); }
+.bar span { transition: width .4s; }
+.tools { margin-top: 16px; padding: 0 4px; font-size: 12px; color: var(--muted); }
+.tools summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.tools p { margin: 4px 0 10px; }
+.tool-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tool-btn { display: inline-block; font: inherit; font-size: 12px; font-weight: 600; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; cursor: pointer; text-decoration: none; }
+.tool-btn:hover { background: #f6fafa; }
+.tool-btn:focus-visible, .tools summary:focus-visible { outline: 3px solid rgba(15,122,104,.4); outline-offset: 2px; }

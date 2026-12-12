@@ -7,6 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/success.css">
 <link rel="stylesheet" href="css/responsive.css">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<script src="js/theme.js"></script>
 </head>
 <body class="page-success">
   <main class="screen">
@@ -24,7 +26,7 @@
         <div><dt>วันที่</dt><dd>24 พ.ย. 2569</dd></div>
         <div><dt>เวลาที่บันทึก</dt><dd>09:05:28 น.</dd></div>
         <div><dt>ช่วงเช็กชื่อ</dt><dd>09:00–09:10 น.</dd></div>
-        <div><dt>ระยะจากห้องเรียน</dt><dd>38 ม. / รัศมี 100 ม.</dd></div>
+        <div><dt>ระยะจากห้องเรียน</dt><dd id="dist">38 ม. / รัศมี 100 ม.</dd></div>
       </dl>
       <p class="verified">ยืนยันตำแหน่งอยู่ในรัศมีที่ผู้สอนกำหนด</p>
     </section>
@@ -52,5 +54,12 @@
       </a>
     </nav>
   </main>
+  <script>
+    // แสดงระยะจริงจากการสแกนล่าสุด (ถ้ามี)
+    try {
+      const r = JSON.parse(sessionStorage.getItem("lastCheckin"));
+      if (r && r.distance != null) document.getElementById("dist").textContent = r.distance + " ม. / รัศมี 100 ม.";
+    } catch (_) {}
+  </script>
 </body>
 </html>
