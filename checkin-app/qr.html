@@ -111,7 +111,7 @@
     </main>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="js/qrcode.js"></script>
   <script src="js/round.js"></script>
   <script>
     (function () {
@@ -177,27 +177,33 @@
           lat: c.lat, lng: c.lng, custom: !!centerOverride, radius: rad, open, end, late,
           nonce: Round.nonce(), createdAt: Date.now(), closedAt: null };
         if (!Round.save(r)) return err("บันทึกไม่ได้ กรุณาเปิดใช้งาน localStorage ในเบราว์เซอร์");
-        drawnPayload = null; render();
+        drawnPayload = null; safeRender();
+        $("qrcard").scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
 
       // ---------- วาด QR ----------
+      let qrErr = "";
       function drawQR(payload) {
         const svg = $("qr");
-        if (typeof qrcode !== "function") { svg.innerHTML = ""; $("qrEmpty").textContent = "โหลดตัวสร้าง QR ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้านี้"; $("qrEmpty").hidden = false; $("qrBox").hidden = true; return; }
-        const qr = qrcode(0, "M"); qr.addData(payload); qr.make();
-        const n = qr.getModuleCount(); let p = "";
-        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) p += "M" + c + " " + r + "h1v1h-1z";
-        svg.setAttribute("viewBox", "-3 -3 " + (n + 6) + " " + (n + 6));
-        svg.innerHTML = '<rect x="-3" y="-3" width="' + (n + 6) + '" height="' + (n + 6) + '" fill="#fff"/><path d="' + p + '" fill="#123941"/>';
+        try {
+          if (typeof QRLocal !== "function") throw new Error("ไม่พบไฟล์ js/qrcode.js (ตรวจว่าวางไว้ในโฟลเดอร์ js)");
+          const m = QRLocal(payload, "M"), n = m.size; let p = "";
+          for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (m.dark(r, c)) p += "M" + c + " " + r + "h1v1h-1z";
+          svg.setAttribute("viewBox", "-3 -3 " + (n + 6) + " " + (n + 6));
+          svg.innerHTML = '<rect x="-3" y="-3" width="' + (n + 6) + '" height="' + (n + 6) + '" fill="#fff"/><path d="' + p + '" fill="#123941"/>';
+          qrErr = "";
+        } catch (e) { svg.innerHTML = ""; qrErr = "สร้าง QR ไม่สำเร็จ: " + e.message; }
       }
 
       // ---------- แสดงผลรอบปัจจุบัน (อัปเดตทุกวินาที) ----------
       const LABEL = { open: "กำลังเปิดเช็กชื่อ", pending: "ยังไม่ถึงเวลาเปิดเช็กชื่อ", ended: "หมดเวลาเช็กชื่อแล้ว", closed: "ปิดรอบเช็กชื่อแล้ว" };
       function render() {
-        const r = Round.current(), now = Date.now();
-        const has = !!r;
-        $("qrBox").hidden = !has; $("qrCap").hidden = !has; $("qrEmpty").hidden = has;
-        $("full").disabled = !has; $("dl").disabled = !has;
+        const r = Round.current(), now = Date.now(), has = !!r;
+        if (has) { const payload = Round.encode(r); if (payload !== drawnPayload) { drawQR(payload); drawnPayload = payload; } }
+        const ok = has && !qrErr;
+        $("qrBox").hidden = !ok; $("qrCap").hidden = !ok;
+        $("qrEmpty").hidden = ok; $("qrEmpty").textContent = qrErr || "QR จะแสดงที่นี่หลังสร้างรอบเช็กชื่อ";
+        $("full").disabled = !ok; $("dl").disabled = !ok;
         if (!has) {
           $("liveTag").textContent = "ยังไม่มีรอบเช็กชื่อ"; $("liveTag").classList.add("off"); $("roundId").textContent = "";
           $("cTitle").textContent = "ยังไม่ได้สร้างรอบเช็กชื่อ"; $("cMeta").textContent = 'กรอกฟอร์มด้านซ้ายแล้วกด "บันทึกและสร้าง QR ใหม่"';
@@ -214,8 +220,6 @@
         else if (st === "pending") { $("cdLabel").textContent = "เปิดเช็กชื่อในอีก"; $("timer").textContent = Round.dur(r.open - now); }
         else { $("cdLabel").textContent = LABEL[st]; $("timer").textContent = "00:00"; }
         $("qrBox").classList.toggle("off", st !== "open");
-        const payload = Round.encode(r);
-        if (payload !== drawnPayload) { drawQR(payload); drawnPayload = payload; }
         const n = Round.checkins(r.id).length;
         $("cnt").textContent = n + " / " + c.cap + " คน";
         $("cntSub").innerHTML = "เช็กชื่อแล้ว<br>รออีก " + Math.max(0, c.cap - n) + " คน";
@@ -223,6 +227,7 @@
         $("closeBtn").textContent = st === "closed" ? "ปิดรอบแล้ว" : "ปิดรอบเช็กชื่อ";
         if (!$("whoCard").hidden) renderWho(r);
       }
+      function safeRender() { try { render(); } catch (e) { err("เกิดข้อผิดพลาด: " + e.message); } }
 
       // ---------- รายชื่อที่เช็กชื่อแล้ว ----------
       function renderWho(r) {
@@ -252,8 +257,8 @@
       });
       $("full").addEventListener("click", () => { const c = $("qrcard"); if (c.requestFullscreen) c.requestFullscreen(); });
 
-      window.addEventListener("storage", render);   // อัปเดตจำนวนคนทันทีเมื่อมีการสแกนในแท็บอื่น
-      fillForm(); render(); setInterval(render, 1000);
+      window.addEventListener("storage", safeRender);   // อัปเดตจำนวนคนทันทีเมื่อมีการสแกนในแท็บอื่น
+      fillForm(); safeRender(); setInterval(safeRender, 1000);
     })();
   </script>
 </body>
