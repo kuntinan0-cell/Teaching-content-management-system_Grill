@@ -49,22 +49,27 @@
       <div class="split rev">
         <section class="card form-card">
           <h2>ตั้งค่ารอบเช็กชื่อ</h2>
-          <form onsubmit="event.preventDefault()" style="margin-top:14px">
+          <form id="roundForm" novalidate style="margin-top:14px">
             <div class="f"><label for="course">รายวิชา *</label>
-              <select class="select" id="course"><option>UX201 • ออกแบบประสบการณ์ผู้ใช้งาน</option><option>CS204 • การเขียนโปรแกรมบนเว็บ</option><option>DB201 • ระบบฐานข้อมูล</option><option>GE101 • ภาษาอังกฤษเพื่อการสื่อสาร</option></select></div>
+              <select class="select" id="course"><option value="UX201">UX201 • ออกแบบประสบการณ์ผู้ใช้งาน</option><option value="CS204">CS204 • การเขียนโปรแกรมบนเว็บ</option><option value="DB201">DB201 • ระบบฐานข้อมูล</option><option value="GE101">GE101 • ภาษาอังกฤษเพื่อการสื่อสาร</option></select></div>
             <div class="two">
               <div class="f"><label for="grp">กลุ่มเรียน *</label><select class="select" id="grp"><option>01</option><option>02</option></select></div>
-              <div class="f"><label for="date">วันที่ *</label><input class="input" id="date" type="text" value="24 พ.ย. 2569"></div>
+              <div class="f"><label for="date">วันที่ *</label><input class="input" id="date" type="date"></div>
             </div>
             <div class="f"><label for="room">ห้องเรียน *</label>
-              <select class="select" id="room"><option>A-402 • อาคาร A ชั้น 4</option><option>A-403 • อาคาร A ชั้น 4</option><option>B-305 • อาคาร B ชั้น 3</option><option>C-201 • อาคาร C ชั้น 2</option></select></div>
+              <select class="select" id="room"><option value="A-402">A-402 • อาคาร A ชั้น 4</option><option value="A-403">A-403 • อาคาร A ชั้น 4</option><option value="B-305">B-305 • อาคาร B ชั้น 3</option><option value="C-201">C-201 • อาคาร C ชั้น 2</option></select></div>
             <div class="two">
-              <div class="f"><label for="t1">เปิดเช็กชื่อ *</label><input class="input" id="t1" type="text" value="09:00 น."></div>
-              <div class="f"><label for="t2">หมดเวลา *</label><input class="input" id="t2" type="text" value="09:10 น."></div>
+              <div class="f"><label for="t1">เปิดเช็กชื่อ *</label><input class="input" id="t1" type="time"></div>
+              <div class="f"><label for="t2">หมดเวลา *</label><input class="input" id="t2" type="time"></div>
             </div>
-            <div class="f"><label for="t3">เริ่มนับสายเมื่อเวลา *</label><input class="input" id="t3" type="text" value="09:07 น."></div>
-            <div class="f"><label for="rad">รัศมีที่อนุญาต *</label><input class="input" id="rad" type="text" value="100 เมตร"></div>
-            <p class="form-note">ใช้พิกัดศูนย์กลางจากห้อง A-402<br>ตรวจสอบตำแหน่งก่อนบันทึกเสมอ</p>
+            <div class="f"><label for="t3">เริ่มนับสายเมื่อเวลา *</label><input class="input" id="t3" type="time"></div>
+            <div class="f"><label for="rad">รัศมีที่อนุญาต (เมตร) *</label><input class="input" id="rad" type="number" min="10" max="1000" value="100"></div>
+            <p class="form-note" id="centerNote"></p>
+            <div class="tool-links">
+              <button type="button" class="link-btn" id="useMe">ใช้ตำแหน่งปัจจุบันของฉันเป็นศูนย์กลาง</button>
+              <button type="button" class="link-btn" id="resetCenter">ใช้พิกัดห้องเดิม</button>
+            </div>
+            <p class="form-err" id="formErr" role="alert" hidden></p>
             <div class="rule">
               <b>จำกัด 1 ครั้ง / นักศึกษา / คาบ</b>
               QR หมดอายุเมื่อสิ้นสุดเวลา และสแกนซ้ำหรืออยู่นอกพื้นที่ ไม่สามารถเช็กชื่อได้
@@ -76,71 +81,180 @@
 
         <div class="right">
           <section class="card qr-card" id="qrcard">
-            <div class="qr-top"><span class="live-tag">กำลังเปิดเช็กชื่อ</span><span class="round">รอบ UX201-241169</span></div>
-            <h2>การออกแบบประสบการณ์ผู้ใช้งาน</h2>
-            <p class="meta2">กลุ่ม 01 • ห้อง A-402 • 24 พฤศจิกายน 2569</p>
-            <div class="countdown"><span>เหลือเวลาเช็กชื่อ</span><b id="timer">04:32</b></div>
-            <div class="qr-box"><svg id="qr" viewBox="0 0 29 29" role="img" aria-label="QR Code เช็กชื่อ" shape-rendering="crispEdges"></svg></div>
-            <p class="cap">QR นี้ใช้สำหรับรอบเรียนนี้เท่านั้น • ไม่สามารถบันทึกการเข้าเรียนซ้ำได้</p>
+            <div class="qr-top"><span class="live-tag off" id="liveTag">ยังไม่มีรอบเช็กชื่อ</span><span class="round" id="roundId"></span></div>
+            <h2 id="cTitle">ยังไม่ได้สร้างรอบเช็กชื่อ</h2>
+            <p class="meta2" id="cMeta">กรอกฟอร์มด้านซ้ายแล้วกด "บันทึกและสร้าง QR ใหม่"</p>
+            <div class="countdown"><span id="cdLabel">เหลือเวลาเช็กชื่อ</span><b id="timer">--:--</b></div>
+            <p class="qr-empty" id="qrEmpty">QR จะแสดงที่นี่หลังสร้างรอบเช็กชื่อ</p>
+            <div class="qr-box" id="qrBox" hidden><svg id="qr" viewBox="0 0 29 29" role="img" aria-label="QR Code เช็กชื่อ" shape-rendering="crispEdges"></svg></div>
+            <p class="cap" id="qrCap" hidden>QR นี้ใช้สำหรับรอบเรียนนี้เท่านั้น • ไม่สามารถบันทึกการเข้าเรียนซ้ำได้</p>
             <div class="qr-actions">
-              <button class="btn-soft green" type="button" id="full">แสดงเต็มจอ</button>
-              <button class="btn-soft" type="button" id="dl">ดาวน์โหลด QR</button>
+              <button class="btn-soft green" type="button" id="full" disabled>แสดงเต็มจอ</button>
+              <button class="btn-soft" type="button" id="dl" disabled>ดาวน์โหลด QR</button>
             </div>
           </section>
 
           <div class="bar-dark">
-            <b>34 / 40 คน</b>
-            <p>เช็กชื่อแล้ว<br>รออีก 6 คน</p>
+            <b id="cnt">0 / 0 คน</b>
+            <p id="cntSub">เช็กชื่อแล้ว<br>รออีก 0 คน</p>
           </div>
           <div class="bottom-row">
-            <button class="btn-white" type="button">ดูรายชื่อที่เช็กชื่อแล้ว</button>
-            <button class="btn-red" type="button">ปิดรอบเช็กชื่อ</button>
+            <button class="btn-white" type="button" id="whoBtn">ดูรายชื่อที่เช็กชื่อแล้ว</button>
+            <button class="btn-red" type="button" id="closeBtn" disabled>ปิดรอบเช็กชื่อ</button>
           </div>
+          <section class="card who" id="whoCard" hidden>
+            <h3>รายชื่อที่เช็กชื่อแล้ว</h3>
+            <ul id="whoList"></ul>
+          </section>
         </div>
       </div>
     </main>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="js/round.js"></script>
   <script>
-    // สร้าง QR จริงที่สแกนได้ (ข้อมูล = CHECKIN|รหัสรอบ ต้องตรงกับ ACTIVE_ROUND ใน scan.html)
     (function () {
-      const PAYLOAD = "CHECKIN|UX201-241169";
-      const svg = document.getElementById("qr");
-      if (typeof qrcode === "function") {
-        const qr = qrcode(0, "M"); qr.addData(PAYLOAD); qr.make();
-        const n = qr.getModuleCount(); let d = "";
-        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += "M" + c + " " + r + "h1v1h-1z";
-        svg.setAttribute("viewBox", "-3 -3 " + (n + 6) + " " + (n + 6));
-        svg.innerHTML = '<rect x="-3" y="-3" width="' + (n + 6) + '" height="' + (n + 6) + '" fill="#fff"/><path d="' + d + '" fill="#123941"/>';
-      } else {
-        // โหลดตัวสร้าง QR ไม่ได้ (ออฟไลน์): แสดงลายจำลอง
-        const N = 29, cells = []; let seed = 241169;
-        const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
-        const finder = (x, y) => x < 8 && y < 8 || x >= N - 8 && y < 8 || x < 8 && y >= N - 8;
-        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (finder(x, y)) continue; if (rnd() > 0.52) cells.push('<rect x="' + x + '" y="' + y + '" width="1" height="1"/>'); }
-        const eye = (ox, oy) => '<rect x="' + ox + '" y="' + oy + '" width="7" height="7" fill="#123941"/><rect x="' + (ox+1) + '" y="' + (oy+1) + '" width="5" height="5" fill="#fff"/><rect x="' + (ox+2) + '" y="' + (oy+2) + '" width="3" height="3" fill="#123941"/>';
-        svg.innerHTML = '<rect width="' + N + '" height="' + N + '" fill="#fff"/><g fill="#123941">' + cells.join("") + "</g>" + eye(0,0) + eye(N-7,0) + eye(0,N-7);
+      const $ = id => document.getElementById(id);
+      const pad = n => String(n).padStart(2, "0");
+      let centerOverride = null;   // {lat,lng} ถ้าผู้สอนกำหนดศูนย์กลางเอง
+      let drawnPayload = null;
+
+      // ---------- ค่าเริ่มต้นของฟอร์ม ----------
+      const toTime = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
+      const toDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      function fillForm() {
+        const r = Round.current();
+        if (r) {
+          $("course").value = r.course; $("grp").value = r.group; $("room").value = r.room; $("rad").value = r.radius;
+          $("date").value = toDate(new Date(r.open)); $("t1").value = toTime(new Date(r.open));
+          $("t2").value = toTime(new Date(r.end)); $("t3").value = toTime(new Date(r.late));
+          if (r.custom) centerOverride = { lat: r.lat, lng: r.lng };
+        } else {
+          const n = new Date(); n.setSeconds(0, 0);
+          $("date").value = toDate(n); $("t1").value = toTime(n);
+          $("t2").value = toTime(new Date(n.getTime() + 10 * 60000));
+          $("t3").value = toTime(new Date(n.getTime() + 7 * 60000));
+        }
+        showCenter();
       }
-      document.getElementById("dl").addEventListener("click", () => {
-        const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" });
+      function center() { return centerOverride || Round.CENTER; }
+      function showCenter() {
+        const c = center();
+        $("centerNote").innerHTML = (centerOverride ? "ใช้ตำแหน่งที่กำหนดเองเป็นศูนย์กลาง" : "ใช้พิกัดศูนย์กลางจากห้อง " + $("room").value) +
+          "<br>พิกัด " + c.lat.toFixed(5) + ", " + c.lng.toFixed(5) + " • ตรวจสอบตำแหน่งก่อนบันทึกเสมอ";
+        $("resetCenter").hidden = !centerOverride;
+      }
+      const err = t => { const e = $("formErr"); e.textContent = t || ""; e.hidden = !t; };
+
+      $("room").addEventListener("change", showCenter);
+      $("useMe").addEventListener("click", () => {
+        if (!navigator.geolocation) return err("อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง");
+        $("useMe").textContent = "กำลังหาตำแหน่ง…";
+        navigator.geolocation.getCurrentPosition(p => {
+          centerOverride = { lat: p.coords.latitude, lng: p.coords.longitude };
+          $("useMe").textContent = "ใช้ตำแหน่งปัจจุบันของฉันเป็นศูนย์กลาง"; err(""); showCenter();
+        }, e => {
+          $("useMe").textContent = "ใช้ตำแหน่งปัจจุบันของฉันเป็นศูนย์กลาง";
+          err(e.code === 1 ? "ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง กรุณาเปิดสิทธิ์ตำแหน่งในเบราว์เซอร์" : "ระบุตำแหน่งไม่ได้ในขณะนี้");
+        }, { enableHighAccuracy: true, timeout: 15000 });
+      });
+      $("resetCenter").addEventListener("click", () => { centerOverride = null; showCenter(); });
+
+      // ---------- บันทึกรอบเช็กชื่อ + สร้าง QR ----------
+      $("roundForm").addEventListener("submit", ev => {
+        ev.preventDefault(); err("");
+        const d = $("date").value, t1 = $("t1").value, t2 = $("t2").value, t3 = $("t3").value, rad = parseInt($("rad").value, 10);
+        if (!d || !t1 || !t2 || !t3) return err("กรุณากรอกวันที่และเวลาให้ครบ");
+        const ts = t => new Date(d + "T" + t + ":00").getTime();
+        const open = ts(t1), end = ts(t2), late = ts(t3);
+        if (!(end > open)) return err("เวลาหมดเวลาต้องหลังเวลาเปิดเช็กชื่อ");
+        if (late < open || late > end) return err("เวลาเริ่มนับสายต้องอยู่ระหว่างเวลาเปิดและหมดเวลา");
+        if (end <= Date.now()) return err("เวลาหมดเวลาผ่านไปแล้ว กรุณาเลือกเวลาในอนาคต");
+        if (!(rad >= 10 && rad <= 1000)) return err("รัศมีต้องอยู่ระหว่าง 10 – 1000 เมตร");
+        const c = center(), course = $("course").value, group = $("grp").value;
+        const r = { id: course + "-" + group + "-" + Round.tag(open), course, group, room: $("room").value,
+          lat: c.lat, lng: c.lng, custom: !!centerOverride, radius: rad, open, end, late,
+          nonce: Round.nonce(), createdAt: Date.now(), closedAt: null };
+        if (!Round.save(r)) return err("บันทึกไม่ได้ กรุณาเปิดใช้งาน localStorage ในเบราว์เซอร์");
+        drawnPayload = null; render();
+      });
+
+      // ---------- วาด QR ----------
+      function drawQR(payload) {
+        const svg = $("qr");
+        if (typeof qrcode !== "function") { svg.innerHTML = ""; $("qrEmpty").textContent = "โหลดตัวสร้าง QR ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้านี้"; $("qrEmpty").hidden = false; $("qrBox").hidden = true; return; }
+        const qr = qrcode(0, "M"); qr.addData(payload); qr.make();
+        const n = qr.getModuleCount(); let p = "";
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) p += "M" + c + " " + r + "h1v1h-1z";
+        svg.setAttribute("viewBox", "-3 -3 " + (n + 6) + " " + (n + 6));
+        svg.innerHTML = '<rect x="-3" y="-3" width="' + (n + 6) + '" height="' + (n + 6) + '" fill="#fff"/><path d="' + p + '" fill="#123941"/>';
+      }
+
+      // ---------- แสดงผลรอบปัจจุบัน (อัปเดตทุกวินาที) ----------
+      const LABEL = { open: "กำลังเปิดเช็กชื่อ", pending: "ยังไม่ถึงเวลาเปิดเช็กชื่อ", ended: "หมดเวลาเช็กชื่อแล้ว", closed: "ปิดรอบเช็กชื่อแล้ว" };
+      function render() {
+        const r = Round.current(), now = Date.now();
+        const has = !!r;
+        $("qrBox").hidden = !has; $("qrCap").hidden = !has; $("qrEmpty").hidden = has;
+        $("full").disabled = !has; $("dl").disabled = !has;
+        if (!has) {
+          $("liveTag").textContent = "ยังไม่มีรอบเช็กชื่อ"; $("liveTag").classList.add("off"); $("roundId").textContent = "";
+          $("cTitle").textContent = "ยังไม่ได้สร้างรอบเช็กชื่อ"; $("cMeta").textContent = 'กรอกฟอร์มด้านซ้ายแล้วกด "บันทึกและสร้าง QR ใหม่"';
+          $("cdLabel").textContent = "เหลือเวลาเช็กชื่อ"; $("timer").textContent = "--:--";
+          $("cnt").textContent = "0 / 0 คน"; $("cntSub").innerHTML = "เช็กชื่อแล้ว<br>รออีก 0 คน"; $("closeBtn").disabled = true;
+          return;
+        }
+        const st = Round.status(r, now), c = Round.COURSES[r.course] || { name: r.course, cap: 0 };
+        $("liveTag").textContent = LABEL[st]; $("liveTag").classList.toggle("off", st !== "open");
+        $("roundId").textContent = "รอบ " + r.id;
+        $("cTitle").textContent = c.name;
+        $("cMeta").textContent = "กลุ่ม " + r.group + " • ห้อง " + r.room + " • " + Round.thDate(r.open) + " • " + Round.hhmm(r.open) + "–" + Round.hhmm(r.end) + " น.";
+        if (st === "open") { $("cdLabel").textContent = "เหลือเวลาเช็กชื่อ"; $("timer").textContent = Round.dur(r.end - now); }
+        else if (st === "pending") { $("cdLabel").textContent = "เปิดเช็กชื่อในอีก"; $("timer").textContent = Round.dur(r.open - now); }
+        else { $("cdLabel").textContent = LABEL[st]; $("timer").textContent = "00:00"; }
+        $("qrBox").classList.toggle("off", st !== "open");
+        const payload = Round.encode(r);
+        if (payload !== drawnPayload) { drawQR(payload); drawnPayload = payload; }
+        const n = Round.checkins(r.id).length;
+        $("cnt").textContent = n + " / " + c.cap + " คน";
+        $("cntSub").innerHTML = "เช็กชื่อแล้ว<br>รออีก " + Math.max(0, c.cap - n) + " คน";
+        $("closeBtn").disabled = st === "closed";
+        $("closeBtn").textContent = st === "closed" ? "ปิดรอบแล้ว" : "ปิดรอบเช็กชื่อ";
+        if (!$("whoCard").hidden) renderWho(r);
+      }
+
+      // ---------- รายชื่อที่เช็กชื่อแล้ว ----------
+      function renderWho(r) {
+        const ul = $("whoList"), list = r ? Round.checkins(r.id) : [];
+        if (!list.length) { ul.innerHTML = '<li class="none">ยังไม่มีผู้เช็กชื่อในรอบนี้</li>'; return; }
+        const esc = s => String(s).replace(/[&<>]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+        ul.innerHTML = list.slice().reverse().map(x =>
+          '<li><div>' + esc(Round.userName(x.user)) + '<small>' + Round.hms(x.at) + ' น. • ห่าง ' + x.distance + ' ม.</small></div>' +
+          '<span class="' + (x.status === "late" ? "st-late" : "st-ok") + '">' + (x.status === "late" ? "สาย" : "เข้าเรียน") + '</span></li>').join("");
+      }
+      $("whoBtn").addEventListener("click", () => {
+        $("whoCard").hidden = !$("whoCard").hidden;
+        $("whoBtn").textContent = $("whoCard").hidden ? "ดูรายชื่อที่เช็กชื่อแล้ว" : "ซ่อนรายชื่อ";
+        render();
+      });
+
+      // ---------- ปิดรอบ / ดาวน์โหลด / เต็มจอ ----------
+      $("closeBtn").addEventListener("click", () => {
+        if (!Round.current()) return;
+        if (confirm("ปิดรอบเช็กชื่อนี้หรือไม่? หลังปิด นักศึกษาจะสแกนเช็กชื่อรอบนี้ไม่ได้อีก")) { Round.close(); render(); }
+      });
+      $("dl").addEventListener("click", () => {
+        const r = Round.current(); if (!r) return;
+        const blob = new Blob([new XMLSerializer().serializeToString($("qr"))], { type: "image/svg+xml" });
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob); a.download = "qr-ux201.svg"; a.click();
-        URL.revokeObjectURL(a.href);
+        a.href = URL.createObjectURL(blob); a.download = "qr-" + r.id + ".svg"; a.click(); URL.revokeObjectURL(a.href);
       });
-      document.getElementById("full").addEventListener("click", () => {
-        const c = document.getElementById("qrcard");
-        if (c.requestFullscreen) c.requestFullscreen();
-      });
+      $("full").addEventListener("click", () => { const c = $("qrcard"); if (c.requestFullscreen) c.requestFullscreen(); });
+
+      window.addEventListener("storage", render);   // อัปเดตจำนวนคนทันทีเมื่อมีการสแกนในแท็บอื่น
+      fillForm(); render(); setInterval(render, 1000);
     })();
-    // นับถอยหลังจาก 04:32
-    let left = 4 * 60 + 32;
-    const el = document.getElementById("timer");
-    const tick = () => {
-      el.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
-      if (left > 0) left--;
-    };
-    tick(); setInterval(tick, 1000);
   </script>
 </body>
 </html>

@@ -27,3 +27,24 @@
 .qr-card:fullscreen { display: grid; place-content: center; text-align: center; background: #fff; }
 .qr-card:fullscreen .qr-box { width: min(60vh, 70vw); }
 @media (max-width: 1000px) { .split.rev { grid-template-columns: 1fr; } }
+
+/* ---- ฟอร์มและแผงรอบเช็กชื่อที่ทำงานจริง ---- */
+.tool-links { display: grid; gap: 2px; margin: -6px 0 14px; justify-items: start; }
+.link-btn { font: inherit; font-size: 11.5px; font-weight: 700; color: var(--brand); background: none; border: none; cursor: pointer; padding: 2px 0; text-align: left; }
+.link-btn:hover { text-decoration: underline; }
+.form-err { font-size: 12px; font-weight: 600; line-height: 1.5; color: #b5432f; background: #fbe0da; padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; }
+.form-err[hidden] { display: none; }
+.live-tag.off { color: var(--muted); }
+.qr-box.off svg { opacity: .12; }
+.qr-box[hidden], .cap[hidden], .qr-empty[hidden] { display: none; }
+.qr-empty { text-align: center; color: var(--muted); font-size: 13px; line-height: 1.7; padding: 34px 12px; }
+.btn-red:disabled { opacity: .5; cursor: not-allowed; }
+.btn-soft:disabled { opacity: .5; cursor: not-allowed; }
+.who[hidden] { display: none; }
+.who h3 { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+.who ul { list-style: none; display: grid; gap: 8px; }
+.who li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; background: var(--chip); border-radius: 10px; font-size: 13px; }
+.who li small { display: block; color: var(--muted); font-size: 11.5px; }
+.who .st-ok { color: var(--brand-dark); font-weight: 700; font-size: 12px; }
+.who .st-late { color: #a35a0c; font-weight: 700; font-size: 12px; }
+.who .none { color: var(--muted); font-size: 13px; padding: 6px 0; }

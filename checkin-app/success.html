@@ -54,12 +54,25 @@
       </a>
     </nav>
   </main>
+  <script src="js/round.js"></script>
   <script>
-    // แสดงระยะจริงจากการสแกนล่าสุด (ถ้ามี)
-    try {
-      const r = JSON.parse(sessionStorage.getItem("lastCheckin"));
-      if (r && r.distance != null) document.getElementById("dist").textContent = r.distance + " ม. / รัศมี 100 ม.";
-    } catch (_) {}
+    // แสดงผลการเช็กชื่อจริงจากการสแกนล่าสุด (ถ้าไม่มีข้อมูล จะแสดงค่าตัวอย่างเดิม)
+    (function () {
+      var r; try { r = JSON.parse(sessionStorage.getItem("lastCheckin")); } catch (_) {}
+      if (!r || !r.course || !window.Round) return;
+      var c = Round.COURSES[r.course] || { name: r.course }, late = r.status === "late";
+      document.querySelector(".hero p").innerHTML = late ? "คุณเข้าเรียนสาย<br>เข้าห้องเรียนได้เลย" : "คุณเข้าเรียนตรงเวลา<br>พบกันในห้องเรียนได้เลย";
+      document.querySelector(".detail h2").textContent = c.name;
+      document.querySelector(".detail .meta").textContent = r.course + " • กลุ่มเรียน " + r.group + " • ห้อง " + r.room;
+      var st = document.querySelector(".status");
+      st.textContent = "สถานะ: " + (late ? "สาย" : "เข้าเรียน");
+      if (late) { st.style.background = "#fde8cf"; st.style.color = "#a35a0c"; }
+      var dd = document.querySelectorAll("dl dd");
+      dd[0].textContent = Round.thDate(r.at);
+      dd[1].textContent = Round.hms(r.at) + " น.";
+      dd[2].textContent = Round.hhmm(r.open) + "–" + Round.hhmm(r.end) + " น.";
+      dd[3].textContent = r.distance + " ม. / รัศมี " + r.radius + " ม.";
+    })();
   </script>
 </body>
 </html>
