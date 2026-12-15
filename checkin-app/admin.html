@@ -8,6 +8,11 @@
 <link rel="stylesheet" href="css/admin.css">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <script src="js/theme.js"></script>
+<style>
+.badge-idle{background:#e5ebed;color:#55696f}
+.st-end{color:var(--muted);font-weight:700}
+[hidden]{display:none!important}
+</style>
 </head>
 <body>
   <div class="layout">
@@ -45,7 +50,7 @@
       <p class="sub">ติดตามการเข้าเรียนและจัดการคาบเรียนได้ในที่เดียว</p>
 
       <div class="toolbar">
-        <span>อังคาร 24 พฤศจิกายน 2569</span>
+        <span id="today">—</span>
         <a class="btn" href="qr.html">+ เปิดรอบเช็กชื่อ</a>
       </div>
 
@@ -53,25 +58,25 @@
         <div class="card stat"><small>นักศึกษาทั้งหมด</small><b>248</b><span>บัญชีที่ใช้งานอยู่</span></div>
         <div class="card stat"><small>รายวิชา</small><b>12</b><span>ภาคเรียนปัจจุบัน</span></div>
         <div class="card stat"><small>ห้องเรียน</small><b>8</b><span>กำหนดรัศมีเช็กชื่อแล้ว</span></div>
-        <div class="card stat"><small>คาบเรียนวันนี้</small><b>4</b><span>กำลังเปิดเช็กชื่อ 1 คาบ</span></div>
+        <div class="card stat"><small>คาบเรียนวันนี้</small><b>4</b><span id="openCount">ยังไม่มีรอบที่เปิด</span></div>
       </section>
 
       <div class="row">
         <section class="live" aria-label="คาบที่กำลังเปิดเช็กชื่อ">
           <div class="live-top">
-            <span class="badge badge-open">กำลังเปิดเช็กชื่อ</span>
-            <span>เหลือ <span id="timer">04:32</span></span>
+            <span class="badge badge-idle" id="lBadge">ยังไม่มีรอบเช็กชื่อ</span>
+            <span id="tWrap" hidden><span id="tLabel">เหลือ</span> <span id="timer">--:--</span></span>
           </div>
           <div>
-            <h2>UX201 • การออกแบบประสบการณ์ผู้ใช้งาน</h2>
-            <p class="meta">กลุ่ม 01 • ห้อง A-402 • อ. พิมพ์ชนก วัฒนกุล</p>
+            <h2 id="lTitle">ยังไม่ได้เปิดรอบเช็กชื่อ</h2>
+            <p class="meta" id="lMeta">กดปุ่มด้านล่างเพื่อสร้างรอบและ QR เช็กชื่อ</p>
           </div>
           <div class="live-bottom">
             <div>
-              <p class="count">34 / 40 คน</p>
-              <a class="btn" href="qr.html">ดู QR และรายชื่อ</a>
+              <p class="count" id="lCount">0 / 0 คน</p>
+              <a class="btn" id="lBtn" href="qr.html">+ สร้างรอบเช็กชื่อ</a>
             </div>
-            <p class="breakdown">ตรงเวลา 34 • สาย 0<br>ยังไม่เช็กชื่อ 6 คน</p>
+            <p class="breakdown" id="lBreak"></p>
           </div>
         </section>
 
@@ -95,29 +100,80 @@
             <thead>
               <tr><th>รายวิชา / กลุ่ม</th><th>เวลาเรียน</th><th>ห้อง</th><th>เช็กชื่อแล้ว</th><th>สถานะ</th></tr>
             </thead>
-            <tbody>
-              <tr><td>UX201 • ออกแบบประสบการณ์ / 01</td><td>09:00–12:00</td><td>A-402</td><td>34 / 40</td><td class="st st-open">กำลังเปิดเช็กชื่อ</td></tr>
-              <tr><td>CS204 • เขียนโปรแกรมบนเว็บ / 01</td><td>13:00–16:00</td><td>B-305</td><td>— / 38</td><td class="st st-wait">ยังไม่เปิด</td></tr>
-              <tr><td>DB201 • ระบบฐานข้อมูล / 02</td><td>13:00–16:00</td><td>A-403</td><td>— / 42</td><td class="st st-wait">ยังไม่เปิด</td></tr>
-              <tr><td>GE101 • ภาษาศาสตร์ / 01</td><td>16:00–18:00</td><td>C-201</td><td>— / 45</td><td class="st st-wait">ยังไม่เปิด</td></tr>
-            </tbody>
+            <tbody id="rows"></tbody>
           </table>
         </div>
       </section>
 
-      <p class="foot">ข้อมูลตัวอย่างสำหรับแสดงผลหน้าผู้ดูแลระบบ</p>
+      <p class="foot">รอบเช็กชื่อ จำนวนคนที่เช็กชื่อ และสถานะคาบ อ่านจากข้อมูลที่สร้างและสแกนจริงในเบราว์เซอร์เครื่องนี้ ส่วนจำนวนนักศึกษา รายวิชา ห้องเรียน และเวลาเรียนเป็นข้อมูลตัวอย่าง</p>
     </main>
   </div>
 
+  <script src="js/round.js"></script>
   <script>
-    let left = 4 * 60 + 32;
-    const el = document.getElementById("timer");
-    const tick = () => {
-      el.textContent = String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
-      if (left > 0) left--;
-    };
-    tick();
-    setInterval(tick, 1000);
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var DAYS = ["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"];
+    var MONTHS = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+    // ตารางเรียนตัวอย่างของวันนี้ (ข้อมูลตัวอย่าง)
+    var SCHEDULE = [
+      { c: "UX201", g: "01", room: "A-402", from: "09:00", to: "12:00", name: "ออกแบบประสบการณ์ผู้ใช้งาน", teacher: "อ. พิมพ์ชนก วัฒนกุล" },
+      { c: "CS204", g: "01", room: "B-305", from: "13:00", to: "16:00", name: "เขียนโปรแกรมบนเว็บ", teacher: "อ. ทิติพงษ์ ธนากุล" },
+      { c: "DB201", g: "02", room: "A-403", from: "13:00", to: "16:00", name: "ระบบฐานข้อมูล", teacher: "อ. ศิริพร ศักดิ์เสน" },
+      { c: "GE101", g: "01", room: "C-201", from: "16:00", to: "18:00", name: "ภาษาอังกฤษเพื่อการสื่อสาร", teacher: "อ. อรพรรณ ศิริเมฆ" }
+    ];
+    var LABEL = { open: "กำลังเปิดเช็กชื่อ", pending: "ยังไม่ถึงเวลาเปิด", ended: "หมดเวลาเช็กชื่อแล้ว", closed: "ปิดรอบเช็กชื่อแล้ว" };
+    var ROWCLS = { open: "st st-open", pending: "st st-wait", ended: "st st-end", closed: "st st-end" };
+    var capOf = function (c) { return (Round.COURSES[c] || { cap: 0 }).cap; };
+    var isToday = function (ts) { return new Date(ts).toDateString() === new Date().toDateString(); };
+
+    function render() {
+      var d = new Date(), now = d.getTime();
+      $("today").textContent = DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + (d.getFullYear() + 543);
+
+      var r = Round.current();
+      var st = r ? Round.status(r, now) : null;
+      var list = r ? Round.checkins(r.id) : [];
+      var cap = r ? capOf(r.course) : 0;
+
+      // ----- การ์ดรอบที่เปิดอยู่ -----
+      var badge = $("lBadge");
+      badge.className = "badge " + (st === "open" ? "badge-open" : "badge-idle");
+      badge.textContent = r ? LABEL[st] : "ยังไม่มีรอบเช็กชื่อ";
+      $("tWrap").hidden = !(st === "open" || st === "pending");
+      if (st === "open") { $("tLabel").textContent = "เหลือ"; $("timer").textContent = Round.dur(r.end - now); }
+      if (st === "pending") { $("tLabel").textContent = "เปิดในอีก"; $("timer").textContent = Round.dur(r.open - now); }
+
+      if (!r) {
+        $("lTitle").textContent = "ยังไม่ได้เปิดรอบเช็กชื่อ";
+        $("lMeta").textContent = "กดปุ่มด้านล่างเพื่อสร้างรอบและ QR เช็กชื่อ";
+        $("lCount").textContent = "0 / 0 คน"; $("lBreak").textContent = "";
+        $("lBtn").textContent = "+ สร้างรอบเช็กชื่อ";
+      } else {
+        var sc = SCHEDULE.filter(function (x) { return x.c === r.course; })[0];
+        var late = list.filter(function (x) { return x.status === "late"; }).length;
+        $("lTitle").textContent = r.course + " • " + (Round.COURSES[r.course] || { name: r.course }).name;
+        $("lMeta").textContent = "กลุ่ม " + r.group + " • ห้อง " + r.room + (sc ? " • " + sc.teacher : "") +
+          " • " + (isToday(r.open) ? "" : Round.thDate(r.open) + " ") + Round.hhmm(r.open) + "–" + Round.hhmm(r.end) + " น.";
+        $("lCount").textContent = list.length + " / " + cap + " คน";
+        $("lBreak").innerHTML = "ตรงเวลา " + (list.length - late) + " • สาย " + late + "<br>ยังไม่เช็กชื่อ " + Math.max(0, cap - list.length) + " คน";
+        $("lBtn").textContent = "ดู QR และรายชื่อ";
+      }
+
+      // ----- การ์ดสถิติ + ตารางคาบวันนี้ -----
+      $("openCount").textContent = st === "open" ? "กำลังเปิดเช็กชื่อ 1 คาบ" : "ยังไม่มีรอบที่เปิดอยู่";
+      var html = "";
+      SCHEDULE.forEach(function (x) {
+        var mine = r && isToday(r.open) && r.course === x.c && r.group === x.g;
+        var count = mine ? list.length : "—", cls = mine ? ROWCLS[st] : "st st-wait", txt = mine ? LABEL[st] : "ยังไม่เปิด";
+        html += "<tr><td>" + x.c + " • " + x.name + " / " + x.g + "</td><td>" + x.from + "–" + x.to + "</td><td>" + x.room +
+          "</td><td>" + count + " / " + capOf(x.c) + "</td><td class=\"" + cls + "\">" + txt + "</td></tr>";
+      });
+      $("rows").innerHTML = html;
+    }
+    window.addEventListener("storage", render);
+    render(); setInterval(render, 1000);
+  })();
   </script>
 </body>
 </html>
