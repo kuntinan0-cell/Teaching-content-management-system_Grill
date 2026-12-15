@@ -48,3 +48,8 @@
 .who .st-ok { color: var(--brand-dark); font-weight: 700; font-size: 12px; }
 .who .st-late { color: #a35a0c; font-weight: 700; font-size: 12px; }
 .who .none { color: var(--muted); font-size: 13px; padding: 6px 0; }
+
+/* ---- เลือกเวลาแบบ ชั่วโมง : นาที ---- */
+.timepick { display: flex; align-items: center; gap: 6px; }
+.timepick .select { flex: 1; min-width: 0; padding: 0 10px; }
+.timepick span { font-size: 13px; font-weight: 700; color: var(--muted); }

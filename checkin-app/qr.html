@@ -58,11 +58,13 @@
             </div>
             <div class="f"><label for="room">ห้องเรียน *</label>
               <select class="select" id="room"><option value="A-402">A-402 • อาคาร A ชั้น 4</option><option value="A-403">A-403 • อาคาร A ชั้น 4</option><option value="B-305">B-305 • อาคาร B ชั้น 3</option><option value="C-201">C-201 • อาคาร C ชั้น 2</option></select></div>
-            <div class="two">
-              <div class="f"><label for="t1">เปิดเช็กชื่อ *</label><input class="input" id="t1" type="time"></div>
-              <div class="f"><label for="t2">หมดเวลา *</label><input class="input" id="t2" type="time"></div>
-            </div>
-            <div class="f"><label for="t3">เริ่มนับสายเมื่อเวลา *</label><input class="input" id="t3" type="time"></div>
+            <div class="f"><label for="h1">เปิดเช็กชื่อ *</label>
+              <div class="timepick"><select class="select" id="h1" aria-label="ชั่วโมงเปิดเช็กชื่อ"><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select><span>:</span><select class="select" id="m1" aria-label="นาทีเปิดเช็กชื่อ"><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><span>น.</span></div></div>
+            <div class="f"><label for="h2">หมดเวลา *</label>
+              <div class="timepick"><select class="select" id="h2" aria-label="ชั่วโมงหมดเวลา"><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option></select><span>:</span><select class="select" id="m2" aria-label="นาทีหมดเวลา"><option value="00">00</option><option value="05">05</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option><option value="55">55</option></select><span>น.</span></div></div>
+            <div class="f"><label for="late">เริ่มนับสาย *</label>
+              <select class="select" id="late"><option value="5">หลังเปิดไป 5 นาที</option><option value="10">หลังเปิดไป 10 นาที</option><option value="15">หลังเปิดไป 15 นาที</option><option value="20">หลังเปิดไป 20 นาที</option><option value="30">หลังเปิดไป 30 นาที</option><option value="45">หลังเปิดไป 45 นาที</option><option value="60">หลังเปิดไป 60 นาที</option><option value="none">ไม่นับสาย</option></select></div>
+            <p class="form-note">เลือกเวลาเปิดและหมดเวลาได้ระหว่าง 08:00 – 20:00 น. (เวลา 24 ชั่วโมง)</p>
             <div class="f"><label for="rad">รัศมีที่อนุญาต (เมตร) *</label><input class="input" id="rad" type="number" min="10" max="1000" value="100"></div>
             <p class="form-note" id="centerNote"></p>
             <div class="tool-links">
@@ -121,23 +123,38 @@
       let drawnPayload = null;
 
       // ---------- ค่าเริ่มต้นของฟอร์ม ----------
-      const toTime = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
       const toDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      const MIN_M = 8 * 60, MAX_M = 20 * 60;                 // เลือกได้ 08:00 – 20:00 น.
+      function clamp(hId, mId) {                              // ชั่วโมง 20 เลือกได้เฉพาะนาที 00
+        const h = $(hId), m = $(mId);
+        Array.from(m.options || []).forEach(o => { o.disabled = h.value === "20" && o.value !== "00"; });
+        if (h.value === "20") m.value = "00";
+      }
+      function setPick(hId, mId, total) {
+        total = Math.max(MIN_M, Math.min(MAX_M, Math.floor(total / 5) * 5));
+        $(hId).value = pad(Math.floor(total / 60)); $(mId).value = pad(total % 60); clamp(hId, mId);
+      }
+      const getPick = (hId, mId) => parseInt($(hId).value, 10) * 60 + parseInt($(mId).value, 10);
       function fillForm() {
         const r = Round.current();
         if (r) {
           $("course").value = r.course; $("grp").value = r.group; $("room").value = r.room; $("rad").value = r.radius;
-          $("date").value = toDate(new Date(r.open)); $("t1").value = toTime(new Date(r.open));
-          $("t2").value = toTime(new Date(r.end)); $("t3").value = toTime(new Date(r.late));
+          const o = new Date(r.open), e = new Date(r.end);
+          $("date").value = toDate(o);
+          setPick("h1", "m1", o.getHours() * 60 + o.getMinutes()); setPick("h2", "m2", e.getHours() * 60 + e.getMinutes());
+          const lm = Math.round((r.late - r.open) / 60000);
+          $("late").value = r.late > r.end ? "none" : ([5, 10, 15, 20, 30, 45, 60].includes(lm) ? String(lm) : "10");
           if (r.custom) centerOverride = { lat: r.lat, lng: r.lng };
         } else {
-          const n = new Date(); n.setSeconds(0, 0);
-          $("date").value = toDate(n); $("t1").value = toTime(n);
-          $("t2").value = toTime(new Date(n.getTime() + 10 * 60000));
-          $("t3").value = toTime(new Date(n.getTime() + 7 * 60000));
+          const n = new Date(); let s = n.getHours() * 60 + Math.floor(n.getMinutes() / 5) * 5;
+          if (s < MIN_M || s >= MAX_M) s = MIN_M;             // นอกช่วง 08:00–20:00 เริ่มที่ 08:00
+          const e = Math.min(s + 30, MAX_M);
+          $("date").value = toDate(n); setPick("h1", "m1", s); setPick("h2", "m2", e);
+          $("late").value = (e - s) > 10 ? "10" : "none";
         }
         showCenter();
       }
+      ["h1", "h2"].forEach((h, i) => $(h).addEventListener("change", () => clamp(h, i ? "m2" : "m1")));
       function center() { return centerOverride || Round.CENTER; }
       function showCenter() {
         const c = center();
@@ -164,21 +181,25 @@
       // ---------- บันทึกรอบเช็กชื่อ + สร้าง QR ----------
       $("roundForm").addEventListener("submit", ev => {
         ev.preventDefault(); err("");
-        const d = $("date").value, t1 = $("t1").value, t2 = $("t2").value, t3 = $("t3").value, rad = parseInt($("rad").value, 10);
-        if (!d || !t1 || !t2 || !t3) return err("กรุณากรอกวันที่และเวลาให้ครบ");
-        const ts = t => new Date(d + "T" + t + ":00").getTime();
-        const open = ts(t1), end = ts(t2), late = ts(t3);
-        if (!(end > open)) return err("เวลาหมดเวลาต้องหลังเวลาเปิดเช็กชื่อ");
-        if (late < open || late > end) return err("เวลาเริ่มนับสายต้องอยู่ระหว่างเวลาเปิดและหมดเวลา");
-        if (end <= Date.now()) return err("เวลาหมดเวลาผ่านไปแล้ว กรุณาเลือกเวลาในอนาคต");
-        if (!(rad >= 10 && rad <= 1000)) return err("รัศมีต้องอยู่ระหว่าง 10 – 1000 เมตร");
-        const c = center(), course = $("course").value, group = $("grp").value;
-        const r = { id: course + "-" + group + "-" + Round.tag(open), course, group, room: $("room").value,
-          lat: c.lat, lng: c.lng, custom: !!centerOverride, radius: rad, open, end, late,
-          nonce: Round.nonce(), createdAt: Date.now(), closedAt: null };
-        if (!Round.save(r)) return err("บันทึกไม่ได้ กรุณาเปิดใช้งาน localStorage ในเบราว์เซอร์");
-        drawnPayload = null; safeRender();
-        $("qrcard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        try {
+          const d = $("date").value, rad = parseInt($("rad").value, 10);
+          if (!d) return err("กรุณาเลือกวันที่");
+          const at = total => new Date(d + "T" + pad(Math.floor(total / 60)) + ":" + pad(total % 60) + ":00").getTime();
+          const s = getPick("h1", "m1"), e = getPick("h2", "m2");
+          if (!(e > s)) return err("เวลาหมดเวลาต้องหลังเวลาเปิดเช็กชื่อ");
+          const open = at(s), end = at(e), lv = $("late").value;
+          if (lv !== "none" && parseInt(lv, 10) >= e - s) return err("เวลาเริ่มนับสายต้องน้อยกว่าระยะเวลาเช็กชื่อ (" + (e - s) + " นาที)");
+          const late = lv === "none" ? end + 60000 : open + parseInt(lv, 10) * 60000;
+          if (end <= Date.now()) return err("เวลาหมดเวลาผ่านไปแล้ว กรุณาเลือกเวลาที่ยังไม่ถึง");
+          if (!(rad >= 10 && rad <= 1000)) return err("รัศมีต้องอยู่ระหว่าง 10 – 1000 เมตร");
+          const c = center(), course = $("course").value, group = $("grp").value;
+          const r = { id: course + "-" + group + "-" + Round.tag(open), course, group, room: $("room").value,
+            lat: c.lat, lng: c.lng, custom: !!centerOverride, radius: rad, open, end, late,
+            nonce: Round.nonce(), createdAt: Date.now(), closedAt: null };
+          if (!Round.save(r)) return err("บันทึกไม่ได้ กรุณาเปิดใช้งาน localStorage ในเบราว์เซอร์");
+          drawnPayload = null; safeRender();
+          $("qrcard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } catch (x) { err("เกิดข้อผิดพลาด: " + x.message); }
       });
 
       // ---------- วาด QR ----------
