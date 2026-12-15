@@ -20,7 +20,7 @@ html:root {
 body .badge-open { background: var(--note-bg); color: var(--brand-dark); border-color: var(--soft); }
 body .live .btn { background: var(--brand-light); }
 body .live .btn:hover, body .btn:hover { filter: brightness(1.08); }
-body .avatar, body .ai-dot, body .c-ok { color: var(--mint); }
+body .avatar, body .c-ok { color: var(--mint); }
 body .scanline { background: var(--mint); }
 body .bar { background: color-mix(in srgb, var(--brand) 25%, #fff); }
 body .menu a:hover, body .chip:hover { background: color-mix(in srgb, var(--brand) 10%, #fff); }
