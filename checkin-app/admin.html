@@ -56,8 +56,8 @@
 
       <section class="stats" aria-label="สรุปตัวเลข">
         <div class="card stat"><small>นักศึกษาทั้งหมด</small><b>248</b><span>บัญชีที่ใช้งานอยู่</span></div>
-        <div class="card stat"><small>รายวิชา</small><b>12</b><span>ภาคเรียนปัจจุบัน</span></div>
-        <div class="card stat"><small>ห้องเรียน</small><b>8</b><span>กำหนดรัศมีเช็กชื่อแล้ว</span></div>
+        <div class="card stat"><small>รายวิชา</small><b id="nCourses">0</b><span>ภาคเรียนปัจจุบัน</span></div>
+        <div class="card stat"><small>ห้องเรียน</small><b id="nRooms">0</b><span>เปิดใช้งาน กำหนดรัศมีเช็กชื่อแล้ว</span></div>
         <div class="card stat"><small>คาบเรียนวันนี้</small><b>4</b><span id="openCount">ยังไม่มีรอบที่เปิด</span></div>
       </section>
 
@@ -105,7 +105,7 @@
         </div>
       </section>
 
-      <p class="foot">รอบเช็กชื่อ จำนวนคนที่เช็กชื่อ และสถานะคาบ อ่านจากข้อมูลที่สร้างและสแกนจริงในเบราว์เซอร์เครื่องนี้ ส่วนจำนวนนักศึกษา รายวิชา ห้องเรียน และเวลาเรียนเป็นข้อมูลตัวอย่าง</p>
+      <p class="foot">รอบเช็กชื่อ จำนวนคนที่เช็กชื่อ และสถานะคาบ อ่านจากข้อมูลที่สร้างและสแกนจริงในเบราว์เซอร์เครื่องนี้ จำนวนรายวิชาและห้องเรียนนับจากหน้าจัดการรายวิชา/ห้องเรียน ส่วนจำนวนนักศึกษาและเวลาเรียนเป็นข้อมูลตัวอย่าง</p>
     </main>
   </div>
 
@@ -131,6 +131,8 @@
       var d = new Date(), now = d.getTime();
       $("today").textContent = DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + (d.getFullYear() + 543);
 
+      $("nCourses").textContent = Round.courseList().length;
+      $("nRooms").textContent = Round.roomList().length;
       var r = Round.current();
       var st = r ? Round.status(r, now) : null;
       var list = r ? Round.checkins(r.id) : [];

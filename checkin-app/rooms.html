@@ -9,6 +9,17 @@
 <link rel="stylesheet" href="css/rooms.css">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <script src="js/theme.js"></script>
+<style>
+.form-err{font-size:12px;font-weight:600;line-height:1.5;color:#b5432f;background:#fbe0da;padding:10px 12px;border-radius:10px;margin-bottom:12px}
+.form-ok{font-size:12px;font-weight:600;line-height:1.5;color:var(--brand-dark);background:var(--note-bg);padding:10px 12px;border-radius:10px;margin-bottom:12px}
+.form-err[hidden],.form-ok[hidden]{display:none}
+.room.is-off h3,.room.is-off p{opacity:.5}
+.pill-off{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:#55696f;background:#e5ebed;border-radius:6px;padding:2px 8px;vertical-align:middle}
+.pg-btns{display:flex;gap:8px}
+.pager button:disabled{opacity:.45;cursor:not-allowed}
+.link-btn{font:inherit;font-size:11.5px;font-weight:700;color:var(--brand);background:none;border:none;cursor:pointer;padding:2px 0;margin:-6px 0 12px}
+.link-btn:hover{text-decoration:underline}
+</style>
 </head>
 <body>
   <div class="layout">
@@ -47,52 +58,19 @@
 
       <div class="toolbar2">
         <input class="input" id="q" type="search" placeholder="ค้นหาชื่อห้องหรืออาคาร..." aria-label="ค้นหาห้องเรียน">
-        <select class="select" id="bld" aria-label="อาคาร"><option value="">ทุกอาคาร</option><option>อาคาร A</option><option>อาคาร B</option><option>อาคาร C</option></select>
-        <button class="btn" type="button" onclick="document.getElementById('rname').focus()">+ สร้างห้องเรียน</button>
+        <select class="select" id="bld" aria-label="อาคาร"></select>
+        <button class="btn" type="button" id="newBtn">+ สร้างห้องเรียน</button>
       </div>
 
       <div class="split">
         <div>
           <section class="card list-card">
-            <h2>ห้องเรียนทั้งหมด 8 ห้อง</h2>
-            <ul class="rooms" id="list">
-            <li class="room sel">
-              <div>
-                <h3>A-402</h3>
-                <p>อาคาร A • ชั้น 4 • รองรับ 40 คน</p>
-                <p class="ok">รัศมีเช็กชื่อ 100 ม. • พร้อมใช้งาน</p>
-              </div>
-              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
-            </li>
-            <li class="room">
-              <div>
-                <h3>A-403</h3>
-                <p>อาคาร A • ชั้น 4 • รองรับ 45 คน</p>
-                <p class="ok">รัศมีเช็กชื่อ 100 ม. • พร้อมใช้งาน</p>
-              </div>
-              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
-            </li>
-            <li class="room">
-              <div>
-                <h3>B-305</h3>
-                <p>อาคาร B • ชั้น 3 • รองรับ 40 คน</p>
-                <p class="ok">รัศมีเช็กชื่อ 100 ม. • พร้อมใช้งาน</p>
-              </div>
-              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
-            </li>
-            <li class="room">
-              <div>
-                <h3>C-201</h3>
-                <p>อาคาร C • ชั้น 2 • รองรับ 50 คน</p>
-                <p class="ok">รัศมีเช็กชื่อ 100 ม. • พร้อมใช้งาน</p>
-              </div>
-              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
-            </li>
-            </ul>
-            <p class="empty" id="empty" hidden>ไม่พบห้องเรียนที่ค้นหา</p>
-            <div class="pager">
-              <span>แสดง 1–4 จาก 8 ห้อง</span>
-              <button type="button">1 / 2 ถัดไป →</button>
+            <h2 id="total">ห้องเรียนทั้งหมด 0 ห้อง</h2>
+            <ul class="rooms" id="list"></ul>
+            <p class="empty" id="empty" hidden></p>
+            <div class="pager" id="pager">
+              <span id="pInfo"></span>
+              <div class="pg-btns"><button type="button" id="prev">← ก่อนหน้า</button><button type="button" id="next">ถัดไป →</button></div>
             </div>
           </section>
           <aside class="notice">
@@ -102,21 +80,24 @@
         </div>
 
         <section class="card form-card">
-          <h2>สร้างห้องเรียนใหม่</h2>
+          <h2 id="fTitle">สร้างห้องเรียนใหม่</h2>
           <p class="hint">กรอกชื่อห้องและจุดศูนย์กลางเช็กชื่อ</p>
-          <form onsubmit="event.preventDefault()">
-            <div class="f"><label for="rname">ชื่อห้อง *</label><input class="input" id="rname" type="text" value="A-404" required></div>
+          <form id="rform" novalidate>
+            <p class="form-err" id="ferr" role="alert" hidden></p>
+            <p class="form-ok" id="fok" role="status" hidden></p>
+            <div class="f"><label for="rname">ชื่อห้อง *</label><input class="input" id="rname" type="text" placeholder="เช่น A-404" autocomplete="off"></div>
             <div class="two">
-              <div class="f"><label for="b">อาคาร *</label><select class="select" id="b"><option>อาคาร A</option><option>อาคาร B</option><option>อาคาร C</option></select></div>
-              <div class="f"><label for="fl">ชั้น *</label><input class="input" id="fl" type="number" min="1" value="4" required></div>
+              <div class="f"><label for="b">อาคาร *</label><input class="input" id="b" type="text" list="bList" placeholder="เช่น อาคาร A" autocomplete="off"><datalist id="bList"></datalist></div>
+              <div class="f"><label for="fl">ชั้น *</label><input class="input" id="fl" type="number" min="1" value="1"></div>
             </div>
-            <div class="f"><label for="seats">จำนวนที่นั่ง *</label><input class="input" id="seats" type="number" min="1" value="40" required></div>
-            <div class="f"><label for="lat">ละติจูด *</label><input class="input" id="lat" type="text" inputmode="decimal" value="18.289427" required></div>
-            <div class="f"><label for="lng">ลองจิจูด *</label><input class="input" id="lng" type="text" inputmode="decimal" value="99.482750" required></div>
-            <div class="f"><label for="rad">รัศมีที่อนุญาต (เมตร) *</label><input class="input" id="rad" type="number" min="10" value="100" required></div>
+            <div class="f"><label for="seats">จำนวนที่นั่ง *</label><input class="input" id="seats" type="number" min="1" value="40"></div>
+            <div class="f"><label for="lat">ละติจูด *</label><input class="input" id="lat" type="text" inputmode="decimal"></div>
+            <div class="f"><label for="lng">ลองจิจูด *</label><input class="input" id="lng" type="text" inputmode="decimal"></div>
+            <button type="button" class="link-btn" id="useMe">ใช้ตำแหน่งปัจจุบันของฉัน</button>
+            <div class="f"><label for="rad">รัศมีที่อนุญาต (เมตร) *</label><input class="input" id="rad" type="number" min="10" max="1000" value="100"></div>
             <p class="form-note">ระยะวัดจากพิกัดศูนย์กลาง ไม่ได้รวมอาคาร<br>โปรดตรวจสอบพิกัดก่อนบันทึกเสมอ</p>
-            <button class="btn" type="submit">บันทึกห้องเรียน</button>
-            <button class="btn btn-ghost" type="reset">ยกเลิก</button>
+            <button class="btn" type="submit" id="saveBtn">บันทึกห้องเรียน</button>
+            <button class="btn btn-ghost" type="button" id="cancelBtn">ยกเลิก</button>
           </form>
         </section>
       </div>
@@ -124,24 +105,132 @@
   </div>
 
   <script>
-    // กรองห้องเรียนจากช่องค้นหาและอาคาร
-    const q = document.getElementById("q");
-    const bld = document.getElementById("bld");
-    const rows = [...document.querySelectorAll("#list .room")];
-    const empty = document.getElementById("empty");
-    function apply() {
-      const t = q.value.trim().toLowerCase();
-      let n = 0;
-      rows.forEach(x => {
-        const txt = x.textContent.toLowerCase();
-        const show = txt.includes(t) && (!bld.value || txt.includes(bld.value.toLowerCase()));
-        x.hidden = !show;
-        if (show) n++;
-      });
-      empty.hidden = n > 0;
+  (function () {
+    var KEY = "rooms", PAGE = 5, DEF = { lat: 18.289427, lng: 99.482750 };
+    var $ = function (id) { return document.getElementById(id); };
+    var esc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    function seed(id, name, b, fl, seats) { return { id: id, name: name, building: b, floor: fl, seats: seats, lat: DEF.lat, lng: DEF.lng, radius: 100, active: true }; }
+    var SEED = [seed("r1", "A-402", "อาคาร A", 4, 40), seed("r2", "A-403", "อาคาร A", 4, 45), seed("r3", "B-305", "อาคาร B", 3, 40), seed("r4", "C-201", "อาคาร C", 2, 50)];
+    var data = null;
+    try { var v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) data = v; } catch (_) {}
+    var firstTime = !data; if (!data) data = SEED.slice();
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch (_) { return false; } }
+    if (firstTime) save();
+
+    var page = 1, editing = null;
+
+    function buildings() {
+      var b = []; data.forEach(function (r) { if (b.indexOf(r.building) < 0) b.push(r.building); });
+      return b.sort();
     }
-    q.addEventListener("input", apply);
-    bld.addEventListener("change", apply);
+    function refreshBuildings() {
+      var cur = $("bld").value, bs = buildings();
+      $("bld").innerHTML = '<option value="">ทุกอาคาร</option>' + bs.map(function (x) { return '<option value="' + esc(x) + '">' + esc(x) + "</option>"; }).join("");
+      $("bld").value = bs.indexOf(cur) >= 0 ? cur : "";
+      $("bList").innerHTML = bs.map(function (x) { return '<option value="' + esc(x) + '">'; }).join("");
+    }
+    function view() {
+      var t = $("q").value.trim().toLowerCase(), bd = $("bld").value;
+      var list = data.filter(function (r) { return (!bd || r.building === bd) && (r.name + " " + r.building).toLowerCase().indexOf(t) >= 0; });
+      list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+      return { list: list, t: t, bd: bd };
+    }
+    function render() {
+      refreshBuildings();
+      var v = view(), pages = Math.max(1, Math.ceil(v.list.length / PAGE));
+      page = Math.min(Math.max(1, page), pages);
+      var from = (page - 1) * PAGE, rows = v.list.slice(from, from + PAGE);
+      $("total").textContent = "ห้องเรียนทั้งหมด " + data.length + " ห้อง";
+      $("list").innerHTML = rows.map(function (r) {
+        return '<li class="room' + (r.id === editing ? " sel" : "") + (r.active ? "" : " is-off") + '" data-id="' + esc(r.id) + '"><div><h3>' + esc(r.name) +
+          (r.active ? "" : '<span class="pill-off">ปิดใช้งาน</span>') + "</h3><p>" + esc(r.building) + " • ชั้น " + esc(r.floor) + " • รองรับ " + esc(r.seats) + " คน</p>" +
+          "<p" + (r.active ? ' class="ok"' : "") + ">รัศมีเช็กชื่อ " + esc(r.radius) + " ม. • " + (r.active ? "พร้อมใช้งาน" : "ปิดใช้งาน") + "</p>" +
+          "<p>พิกัด " + (+r.lat).toFixed(5) + ", " + (+r.lng).toFixed(5) + '</p></div><div class="acts"><button class="edit" type="button" data-act="edit">แก้ไข</button><button class="off" type="button" data-act="toggle">' +
+          (r.active ? "ปิดใช้" : "เปิดใช้") + "</button></div></li>";
+      }).join("");
+      $("empty").hidden = v.list.length > 0;
+      $("empty").textContent = v.t || v.bd ? "ไม่พบห้องเรียนที่ค้นหา" : "ยังไม่มีห้องเรียน";
+      $("pInfo").textContent = v.list.length ? "แสดง " + (from + 1) + "–" + (from + rows.length) + " จาก " + v.list.length + " ห้อง" : "";
+      $("prev").disabled = page <= 1; $("next").disabled = page >= pages;
+      $("prev").hidden = $("next").hidden = pages <= 1;
+    }
+
+    function msg(kind, text) {
+      $("ferr").hidden = kind !== "err"; $("fok").hidden = kind !== "ok";
+      if (kind === "err") $("ferr").textContent = text; if (kind === "ok") $("fok").textContent = text;
+    }
+    function resetForm() {
+      editing = null;
+      $("rname").value = ""; $("b").value = ""; $("fl").value = 1; $("seats").value = 40;
+      $("lat").value = DEF.lat; $("lng").value = DEF.lng; $("rad").value = 100;
+      $("fTitle").textContent = "สร้างห้องเรียนใหม่"; $("saveBtn").textContent = "บันทึกห้องเรียน";
+      msg("none"); render();
+    }
+    function startEdit(r) {
+      editing = r.id; msg("none");
+      $("rname").value = r.name; $("b").value = r.building; $("fl").value = r.floor; $("seats").value = r.seats;
+      $("lat").value = r.lat; $("lng").value = r.lng; $("rad").value = r.radius;
+      $("fTitle").textContent = "แก้ไขห้องเรียน"; $("saveBtn").textContent = "บันทึกการแก้ไข";
+      render(); $("rname").focus();
+    }
+
+    $("list").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-act]"); if (!btn) return;
+      var id = btn.closest("li").getAttribute("data-id"), r = data.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+      if (btn.getAttribute("data-act") === "edit") return startEdit(r);
+      r.active = !r.active;
+      if (!save()) msg("err", "บันทึกไม่ได้ กรุณาเปิดใช้งาน localStorage ในเบราว์เซอร์");
+      render();
+    });
+    $("q").addEventListener("input", function () { page = 1; render(); });
+    $("bld").addEventListener("change", function () { page = 1; render(); });
+    $("prev").addEventListener("click", function () { page--; render(); });
+    $("next").addEventListener("click", function () { page++; render(); });
+    $("newBtn").addEventListener("click", function () { resetForm(); $("rname").focus(); });
+    $("cancelBtn").addEventListener("click", resetForm);
+
+    $("useMe").addEventListener("click", function () {
+      if (!navigator.geolocation) return msg("err", "อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง");
+      $("useMe").textContent = "กำลังหาตำแหน่ง…";
+      navigator.geolocation.getCurrentPosition(function (p) {
+        $("lat").value = p.coords.latitude.toFixed(6); $("lng").value = p.coords.longitude.toFixed(6);
+        $("useMe").textContent = "ใช้ตำแหน่งปัจจุบันของฉัน"; msg("none");
+      }, function (e) {
+        $("useMe").textContent = "ใช้ตำแหน่งปัจจุบันของฉัน";
+        msg("err", e.code === 1 ? "ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง กรุณาเปิดสิทธิ์ตำแหน่งในเบราว์เซอร์" : "ระบุตำแหน่งไม่ได้ในขณะนี้");
+      }, { enableHighAccuracy: true, timeout: 15000 });
+    });
+
+    $("rform").addEventListener("submit", function (e) {
+      e.preventDefault(); msg("none");
+      var name = $("rname").value.trim(), b = $("b").value.trim();
+      var fl = parseInt($("fl").value, 10), seats = parseInt($("seats").value, 10), rad = parseInt($("rad").value, 10);
+      var lat = parseFloat($("lat").value.replace(",", ".")), lng = parseFloat($("lng").value.replace(",", "."));
+      if (!name || !b) return msg("err", "กรุณากรอกชื่อห้องและอาคาร");
+      if (name.indexOf("|") >= 0 || name.length > 20) return msg("err", "ชื่อห้องห้ามมีเครื่องหมาย | และต้องยาวไม่เกิน 20 ตัวอักษร");
+      if (!/^อาคาร/.test(b)) b = "อาคาร " + b;
+      if (!(fl >= 1)) return msg("err", "ชั้นต้องเป็นตัวเลขตั้งแต่ 1 ขึ้นไป");
+      if (!(seats >= 1)) return msg("err", "จำนวนที่นั่งต้องมากกว่า 0");
+      if (!(lat >= -90 && lat <= 90)) return msg("err", "ละติจูดต้องอยู่ระหว่าง -90 ถึง 90");
+      if (!(lng >= -180 && lng <= 180)) return msg("err", "ลองจิจูดต้องอยู่ระหว่าง -180 ถึง 180");
+      if (!(rad >= 10 && rad <= 1000)) return msg("err", "รัศมีต้องอยู่ระหว่าง 10 – 1000 เมตร");
+      var dup = data.some(function (r) { return r.id !== editing && r.name.toLowerCase() === name.toLowerCase(); });
+      if (dup) return msg("err", "มีห้อง " + name + " อยู่แล้ว");
+
+      var rec = { name: name, building: b, floor: fl, seats: seats, lat: lat, lng: lng, radius: rad }, saved;
+      if (editing) { saved = data.filter(function (r) { return r.id === editing; })[0]; for (var k in rec) saved[k] = rec[k]; }
+      else { saved = rec; saved.id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); saved.active = true; data.push(saved); }
+      if (!save()) { if (!editing) data.pop(); return msg("err", "บันทึกไม่ได้ กรุณาเปิดใช้งาน localStorage ในเบราว์เซอร์"); }
+
+      var wasEdit = !!editing;
+      $("q").value = ""; $("bld").value = "";
+      var idx = view().list.indexOf(saved); page = Math.floor(Math.max(0, idx) / PAGE) + 1;
+      resetForm();
+      msg("ok", wasEdit ? "บันทึกการแก้ไขแล้ว" : "เพิ่มห้อง " + name + " แล้ว");
+    });
+
+    resetForm();
+  })();
   </script>
 </body>
 </html>

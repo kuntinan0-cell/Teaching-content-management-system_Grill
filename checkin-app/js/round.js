@@ -35,9 +35,20 @@
     courseList().forEach(function (c) { if (c.code === code && g.indexOf(c.group) < 0) g.push(c.group); });
     return g;
   }
-  var ROOMS = { "A-402": "อาคาร A ชั้น 4", "A-403": "อาคาร A ชั้น 4", "B-305": "อาคาร B ชั้น 3", "C-201": "อาคาร C ชั้น 2" };
   // พิกัดเริ่มต้นของห้อง = วิทยาลัยเทคนิคลำปาง (ปรับเป็นพิกัดห้องจริงได้ในหน้า qr.html)
   var CENTER = { lat: 18.289427, lng: 99.482750 };
+  // ห้องเรียน: อ่านจากหน้า "จัดการห้องเรียน" (localStorage คีย์ rooms) ถ้ายังไม่เคยเปิดหน้านั้นจะใช้รายการตั้งต้นนี้
+  var DEFAULT_ROOMS = [
+    { id: "r1", name: "A-402", building: "อาคาร A", floor: 4, seats: 40, lat: CENTER.lat, lng: CENTER.lng, radius: 100, active: true },
+    { id: "r2", name: "A-403", building: "อาคาร A", floor: 4, seats: 45, lat: CENTER.lat, lng: CENTER.lng, radius: 100, active: true },
+    { id: "r3", name: "B-305", building: "อาคาร B", floor: 3, seats: 40, lat: CENTER.lat, lng: CENTER.lng, radius: 100, active: true },
+    { id: "r4", name: "C-201", building: "อาคาร C", floor: 2, seats: 50, lat: CENTER.lat, lng: CENTER.lng, radius: 100, active: true }
+  ];
+  function roomRows() { var v = read("rooms", null); return Array.isArray(v) ? v : DEFAULT_ROOMS; }
+  function roomList() { return roomRows().filter(function (x) { return x.active !== false; }).sort(function (a, b) { return a.name.localeCompare(b.name); }); }
+  function findRoom(name) { return roomRows().filter(function (x) { return x.name === name; })[0] || null; }
+  function roomCenter(name) { var x = findRoom(name); return x && isFinite(x.lat) && isFinite(x.lng) ? { lat: +x.lat, lng: +x.lng } : CENTER; }
+  function allRooms() { var m = {}; DEFAULT_ROOMS.concat(roomRows()).forEach(function (x) { m[x.name] = x.building + " ชั้น " + x.floor; }); return m; }
   var MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (_) { return d; } }
@@ -92,10 +103,11 @@
   function clearCheckins() { try { localStorage.removeItem("checkins"); } catch (_) {} }
   function userName(email) { var a = read("accounts", {}); return a[email] && a[email].name ? a[email].name : email; }
 
-  w.Round = { TERM: TERM, courseList: courseList, findCourse: findCourse, capOf: capOf, groupsOf: groupsOf, ROOMS: ROOMS, CENTER: CENTER, thDate: thDate, hhmm: hhmm, hms: hms, tag: tag, dur: dur,
+  w.Round = { TERM: TERM, courseList: courseList, findCourse: findCourse, capOf: capOf, groupsOf: groupsOf, roomList: roomList, findRoom: findRoom, roomCenter: roomCenter, CENTER: CENTER, thDate: thDate, hhmm: hhmm, hms: hms, tag: tag, dur: dur,
     fmtDist: fmtDist, nonce: nonce, encode: encode, decode: decode, status: status, haversine: haversine,
     current: current, save: save, close: close, checkins: checkins, hasCheckin: hasCheckin, addCheckin: addCheckin,
     clearCheckins: clearCheckins, userName: userName };
   // Round.COURSES[รหัส] = { name, cap, teacher } คำนวณใหม่ทุกครั้งที่เรียก จึงตามรายวิชาที่แก้ในหน้าจัดการรายวิชาเสมอ
   Object.defineProperty(w.Round, "COURSES", { get: allCourses, enumerable: true });
+  Object.defineProperty(w.Round, "ROOMS", { get: allRooms, enumerable: true });
 })(window);

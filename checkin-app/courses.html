@@ -6,6 +6,17 @@
 <title>จัดการรายวิชา • เข้าเรียน Check-in</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/admin.css">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<script src="js/theme.js"></script>
+<style>
+.form-err{font-size:12px;font-weight:600;line-height:1.5;color:#b5432f;background:#fbe0da;padding:10px 12px;border-radius:10px;margin-bottom:12px}
+.form-ok{font-size:12px;font-weight:600;line-height:1.5;color:var(--brand-dark);background:var(--note-bg);padding:10px 12px;border-radius:10px;margin-bottom:12px}
+.form-err[hidden],.form-ok[hidden]{display:none}
+.course.is-off h3,.course.is-off p{opacity:.5}
+.pill-off{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:#55696f;background:#e5ebed;border-radius:6px;padding:2px 8px;vertical-align:middle}
+.pg-btns{display:flex;gap:8px}
+.pager button:disabled{opacity:.45;cursor:not-allowed}
+</style>
 </head>
 <body>
   <div class="layout">
@@ -43,93 +54,169 @@
       <p class="sub">สร้างรายวิชา กำหนดผู้สอน และจัดกลุ่มเรียน</p>
 
       <div class="toolbar2">
-        <input class="input" id="q" type="search" placeholder="ค้นหารหัสวิชาหรือชื่อรายวิชา..." aria-label="ค้นหารายวิชา">
-        <select class="select" aria-label="ภาคเรียน"><option>ภาคเรียน 2/2569</option><option>ภาคเรียน 1/2569</option></select>
-        <button class="btn" type="button" onclick="document.getElementById('code').focus()">+ สร้างรายวิชา</button>
+        <input class="input" id="q" type="search" placeholder="ค้นหารหัสวิชา ชื่อรายวิชา หรือผู้สอน..." aria-label="ค้นหารายวิชา">
+        <select class="select" id="termFilter" aria-label="ภาคเรียน"><option value="2/2569">ภาคเรียน 2/2569</option><option value="1/2569">ภาคเรียน 1/2569</option></select>
+        <button class="btn" type="button" id="newBtn">+ สร้างรายวิชา</button>
       </div>
 
       <div class="split">
         <section class="card list-card">
-          <h2>รายวิชาทั้งหมด 12 วิชา</h2>
+          <h2 id="total">รายวิชาทั้งหมด 0 วิชา</h2>
           <p class="hint">ตรวจสอบข้อมูลรายวิชา ผู้สอน และห้องเรียน</p>
           <div class="list-head"><span>รายวิชา / ผู้สอน</span><span>จัดการ</span></div>
-          <ul class="courses" id="list">
-            <li class="course">
-              <div>
-                <h3>UX201 • การออกแบบประสบการณ์ผู้ใช้งาน</h3>
-                <p>อ. พิมพ์ชนก วัฒนกุล<br>กลุ่ม 01 • A-402 • 40 คน</p>
-              </div>
-              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
-            </li>
-            <li class="course">
-              <div>
-                <h3>CS204 • การเขียนโปรแกรมบนเว็บ</h3>
-                <p>อ. ทิติพงษ์ ธนากุล<br>กลุ่ม 01 • B-305 • 38 คน</p>
-              </div>
-              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
-            </li>
-            <li class="course">
-              <div>
-                <h3>DB201 • ระบบฐานข้อมูล</h3>
-                <p>อ. ศิริพร ศักดิ์เสน<br>กลุ่ม 02 • A-403 • 42 คน</p>
-              </div>
-              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
-            </li>
-            <li class="course">
-              <div>
-                <h3>GE101 • ภาษาอังกฤษเพื่อการสื่อสาร</h3>
-                <p>อ. อรพรรณ ศิริเมฆ<br>กลุ่ม 01 • C-201 • 45 คน</p>
-              </div>
-              <div class="acts"><button class="edit" type="button">แก้ไข</button><button class="off" type="button">ปิดใช้</button></div>
-            </li>
-          </ul>
-          <p class="empty" id="empty" hidden>ไม่พบรายวิชาที่ค้นหา</p>
-          <div class="pager">
-            <span>แสดง 1–4 จาก 12 วิชา</span>
-            <button type="button">1 / 3 ถัดไป →</button>
+          <ul class="courses" id="list"></ul>
+          <p class="empty" id="empty" hidden></p>
+          <div class="pager" id="pager">
+            <span id="pInfo"></span>
+            <div class="pg-btns"><button type="button" id="prev">← ก่อนหน้า</button><button type="button" id="next">ถัดไป →</button></div>
           </div>
         </section>
 
         <section class="card form-card">
-          <h2>สร้างรายวิชาใหม่</h2>
+          <h2 id="fTitle">สร้างรายวิชาใหม่</h2>
           <p class="hint">ช่องที่มี * จำเป็นต้องกรอก</p>
-          <form onsubmit="event.preventDefault()">
-            <div class="f"><label for="code">รหัสรายวิชา *</label><input class="input" id="code" type="text" value="CS305" required></div>
-            <div class="f"><label for="name">ชื่อรายวิชา *</label><input class="input" id="name" type="text" value="การพัฒนาแอปพลิเคชัน" required></div>
+          <form id="cform" novalidate>
+            <p class="form-err" id="ferr" role="alert" hidden></p>
+            <p class="form-ok" id="fok" role="status" hidden></p>
+            <div class="f"><label for="code">รหัสรายวิชา *</label><input class="input" id="code" type="text" placeholder="เช่น CS305" autocomplete="off"></div>
+            <div class="f"><label for="name">ชื่อรายวิชา *</label><input class="input" id="name" type="text" placeholder="เช่น การพัฒนาแอปพลิเคชัน" autocomplete="off"></div>
             <div class="two">
-              <div class="f"><label for="credit">หน่วยกิต *</label><input class="input" id="credit" type="number" min="1" value="3" required></div>
-              <div class="f"><label for="group">กลุ่มเรียน *</label><input class="input" id="group" type="text" value="01" required></div>
+              <div class="f"><label for="credit">หน่วยกิต *</label><input class="input" id="credit" type="number" min="1" value="3"></div>
+              <div class="f"><label for="group">กลุ่มเรียน *</label><input class="input" id="group" type="text" inputmode="numeric" value="01"></div>
+            </div>
+            <div class="two">
+              <div class="f"><label for="cap">จำนวนนักศึกษา *</label><input class="input" id="cap" type="number" min="1" value="40"></div>
+              <div class="f"><label for="term">ภาคเรียน *</label>
+                <select class="select" id="term"><option value="2/2569">2 / 2569</option><option value="1/2569">1 / 2569</option></select></div>
             </div>
             <div class="f"><label for="teacher">ผู้สอน *</label>
               <select class="select" id="teacher"><option>อ. ทิติพงษ์ ธนากุล</option><option>อ. พิมพ์ชนก วัฒนกุล</option><option>อ. ศิริพร ศักดิ์เสน</option><option>อ. อรพรรณ ศิริเมฆ</option></select></div>
             <div class="f"><label for="room">ห้องเรียน *</label>
-              <select class="select" id="room"><option>B-305</option><option>A-402</option><option>A-403</option><option>C-201</option></select></div>
-            <div class="f"><label for="term">ภาคเรียน *</label>
-              <select class="select" id="term"><option>2 / 2569</option><option>1 / 2569</option></select></div>
+              <select class="select" id="room"></select></div>
             <p class="form-note">เพิ่มนักศึกษาเข้ารายวิชาได้ภายหลัง</p>
-            <button class="btn" type="submit">บันทึกรายวิชา</button>
-            <button class="btn btn-ghost" type="reset">ยกเลิก</button>
+            <button class="btn" type="submit" id="saveBtn">บันทึกรายวิชา</button>
+            <button class="btn btn-ghost" type="button" id="cancelBtn">ยกเลิก</button>
           </form>
         </section>
       </div>
     </main>
   </div>
 
+  <script src="js/round.js"></script>
   <script>
-    // กรองรายวิชาจากช่องค้นหา
-    const q = document.getElementById("q");
-    const rows = [...document.querySelectorAll("#list .course")];
-    const empty = document.getElementById("empty");
-    q.addEventListener("input", () => {
-      const t = q.value.trim().toLowerCase();
-      let n = 0;
-      rows.forEach(r => {
-        const show = r.textContent.toLowerCase().includes(t);
-        r.hidden = !show;
-        if (show) n++;
-      });
-      empty.hidden = n > 0;
+  (function () {
+    var KEY = "courses", PAGE = 5;
+    var $ = function (id) { return document.getElementById(id); };
+    var esc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var SEED = [
+      { id: "s1", code: "UX201", name: "การออกแบบประสบการณ์ผู้ใช้งาน", credit: 3, group: "01", cap: 40, teacher: "อ. พิมพ์ชนก วัฒนกุล", room: "A-402", term: "2/2569", active: true },
+      { id: "s2", code: "CS204", name: "การเขียนโปรแกรมบนเว็บ", credit: 3, group: "01", cap: 38, teacher: "อ. ทิติพงษ์ ธนากุล", room: "B-305", term: "2/2569", active: true },
+      { id: "s3", code: "DB201", name: "ระบบฐานข้อมูล", credit: 3, group: "02", cap: 42, teacher: "อ. ศิริพร ศักดิ์เสน", room: "A-403", term: "2/2569", active: true },
+      { id: "s4", code: "GE101", name: "ภาษาอังกฤษเพื่อการสื่อสาร", credit: 3, group: "01", cap: 45, teacher: "อ. อรพรรณ ศิริเมฆ", room: "C-201", term: "2/2569", active: true }
+    ];
+    var data = null;
+    try { var v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) data = v; } catch (_) {}
+    var firstTime = !data; if (!data) data = SEED.slice();
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); return true; } catch (_) { return false; } }
+    if (firstTime) save();
+
+    var page = 1, editing = null;
+
+    function view() {
+      var term = $("termFilter").value, t = $("q").value.trim().toLowerCase();
+      var inTerm = data.filter(function (c) { return c.term === term; });
+      var list = inTerm.filter(function (c) { return (c.code + " " + c.name + " " + c.teacher).toLowerCase().indexOf(t) >= 0; });
+      list.sort(function (a, b) { return (a.code + a.group).localeCompare(b.code + b.group); });
+      return { inTerm: inTerm, list: list, t: t };
+    }
+    function render() {
+      var v = view(), pages = Math.max(1, Math.ceil(v.list.length / PAGE));
+      page = Math.min(Math.max(1, page), pages);
+      var from = (page - 1) * PAGE, rows = v.list.slice(from, from + PAGE);
+      $("total").textContent = "รายวิชาทั้งหมด " + v.inTerm.length + " วิชา";
+      $("list").innerHTML = rows.map(function (c) {
+        return '<li class="course' + (c.active ? "" : " is-off") + '" data-id="' + esc(c.id) + '"><div><h3>' + esc(c.code) + " • " + esc(c.name) +
+          (c.active ? "" : '<span class="pill-off">ปิดใช้งาน</span>') + "</h3><p>" + esc(c.teacher) + "<br>กลุ่ม " + esc(c.group) + " • " + esc(c.room) + " • " + esc(c.cap) + " คน • " + esc(c.credit) + ' หน่วยกิต</p></div>' +
+          '<div class="acts"><button class="edit" type="button" data-act="edit">แก้ไข</button><button class="off" type="button" data-act="toggle">' + (c.active ? "ปิดใช้" : "เปิดใช้") + "</button></div></li>";
+      }).join("");
+      $("empty").hidden = v.list.length > 0;
+      $("empty").textContent = v.t ? "ไม่พบรายวิชาที่ค้นหา" : "ยังไม่มีรายวิชาในภาคเรียนนี้";
+      $("pInfo").textContent = v.list.length ? "แสดง " + (from + 1) + "–" + (from + rows.length) + " จาก " + v.list.length + " วิชา" : "";
+      $("prev").disabled = page <= 1; $("next").disabled = page >= pages;
+      $("prev").hidden = $("next").hidden = pages <= 1;
+    }
+
+    function msg(kind, text) {
+      $("ferr").hidden = kind !== "err"; $("fok").hidden = kind !== "ok";
+      if (kind === "err") $("ferr").textContent = text; if (kind === "ok") $("fok").textContent = text;
+    }
+    function fillRooms(want) {                       // ห้องจากหน้า "จัดการห้องเรียน"
+      var names = Round.roomList().map(function (x) { return x.name; });
+      if (want && names.indexOf(want) < 0) names.push(want);
+      $("room").innerHTML = names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("") || '<option value="">— ยังไม่มีห้อง —</option>';
+      if (want) $("room").value = want;
+    }
+    function resetForm() {
+      fillRooms();
+      editing = null;
+      $("cform").reset();
+      $("code").value = ""; $("name").value = ""; $("credit").value = 3; $("group").value = "01"; $("cap").value = 40;
+      $("term").value = $("termFilter").value;
+      $("fTitle").textContent = "สร้างรายวิชาใหม่"; $("saveBtn").textContent = "บันทึกรายวิชา";
+      msg("none");
+    }
+    function startEdit(c) {
+      editing = c.id; msg("none"); fillRooms(c.room);
+      $("code").value = c.code; $("name").value = c.name; $("credit").value = c.credit; $("group").value = c.group;
+      $("cap").value = c.cap; $("term").value = c.term; $("teacher").value = c.teacher; $("room").value = c.room;
+      $("fTitle").textContent = "แก้ไขรายวิชา"; $("saveBtn").textContent = "บันทึกการแก้ไข";
+      $("code").focus();
+    }
+
+    $("list").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-act]"); if (!btn) return;
+      var li = btn.closest("li"), c = data.filter(function (x) { return x.id === li.getAttribute("data-id"); })[0]; if (!c) return;
+      if (btn.getAttribute("data-act") === "edit") return startEdit(c);
+      c.active = !c.active;
+      if (!save()) msg("err", "บันทึกไม่ได้ กรุณาเปิดใช้งาน localStorage ในเบราว์เซอร์");
+      render();
     });
+    $("q").addEventListener("input", function () { page = 1; render(); });
+    $("termFilter").addEventListener("change", function () { page = 1; if (!editing) $("term").value = $("termFilter").value; render(); });
+    $("prev").addEventListener("click", function () { page--; render(); });
+    $("next").addEventListener("click", function () { page++; render(); });
+    $("newBtn").addEventListener("click", function () { resetForm(); $("code").focus(); });
+    $("cancelBtn").addEventListener("click", resetForm);
+
+    $("cform").addEventListener("submit", function (e) {
+      e.preventDefault(); msg("none");
+      var code = $("code").value.trim().toUpperCase(), name = $("name").value.trim(), group = $("group").value.trim();
+      var credit = parseInt($("credit").value, 10), cap = parseInt($("cap").value, 10), term = $("term").value;
+      if (!code || !name || !group) return msg("err", "กรุณากรอกรหัสวิชา ชื่อรายวิชา และกลุ่มเรียนให้ครบ");
+      if (!$("room").value) return msg("err", "ยังไม่มีห้องเรียน กรุณาเพิ่มห้องที่หน้า \"จัดการห้องเรียน\" ก่อน");
+      if (!/^[A-Z0-9]+$/.test(code)) return msg("err", "รหัสวิชาใช้ได้เฉพาะตัวอักษรอังกฤษและตัวเลข เช่น CS305");
+      if (!/^\d+$/.test(group)) return msg("err", "กลุ่มเรียนต้องเป็นตัวเลข เช่น 01");
+      if (!(credit >= 1)) return msg("err", "หน่วยกิตต้องมากกว่า 0");
+      if (!(cap >= 1)) return msg("err", "จำนวนนักศึกษาต้องมากกว่า 0");
+      if (group.length < 2) group = ("0" + group);
+      var dup = data.some(function (c) { return c.id !== editing && c.code === code && c.group === group && c.term === term; });
+      if (dup) return msg("err", "มีรายวิชา " + code + " กลุ่ม " + group + " ในภาคเรียน " + term + " แล้ว");
+
+      var rec = { code: code, name: name, credit: credit, group: group, cap: cap, teacher: $("teacher").value, room: $("room").value, term: term };
+      var saved;
+      if (editing) { saved = data.filter(function (c) { return c.id === editing; })[0]; for (var k in rec) saved[k] = rec[k]; }
+      else { saved = rec; saved.id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); saved.active = true; data.push(saved); }
+      if (!save()) { if (!editing) data.pop(); return msg("err", "บันทึกไม่ได้ กรุณาเปิดใช้งาน localStorage ในเบราว์เซอร์"); }
+
+      var wasEdit = !!editing;
+      $("termFilter").value = term; $("q").value = "";
+      var idx = view().list.indexOf(saved); page = Math.floor(Math.max(0, idx) / PAGE) + 1;
+      resetForm(); render();
+      msg("ok", wasEdit ? "บันทึกการแก้ไขแล้ว" : "เพิ่มรายวิชา " + code + " แล้ว");
+    });
+
+    resetForm(); render();
+  })();
   </script>
 </body>
 </html>
