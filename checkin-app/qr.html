@@ -50,9 +50,9 @@
           <h2>ตั้งค่ารอบเช็กชื่อ</h2>
           <form id="roundForm" novalidate style="margin-top:14px">
             <div class="f"><label for="course">รายวิชา *</label>
-              <select class="select" id="course"><option value="UX201">UX201 • ออกแบบประสบการณ์ผู้ใช้งาน</option><option value="CS204">CS204 • การเขียนโปรแกรมบนเว็บ</option><option value="DB201">DB201 • ระบบฐานข้อมูล</option><option value="GE101">GE101 • ภาษาอังกฤษเพื่อการสื่อสาร</option></select></div>
+              <select class="select" id="course"></select></div>
             <div class="two">
-              <div class="f"><label for="grp">กลุ่มเรียน *</label><select class="select" id="grp"><option>01</option><option>02</option></select></div>
+              <div class="f"><label for="grp">กลุ่มเรียน *</label><select class="select" id="grp"></select></div>
               <div class="f"><label for="date">วันที่ *</label><input class="input" id="date" type="date"></div>
             </div>
             <div class="f"><label for="room">ห้องเรียน *</label>
@@ -134,10 +134,35 @@
         $(hId).value = pad(Math.floor(total / 60)); $(mId).value = pad(total % 60); clamp(hId, mId);
       }
       const getPick = (hId, mId) => parseInt($(hId).value, 10) * 60 + parseInt($(mId).value, 10);
+      // ---------- รายวิชา / กลุ่ม / ห้อง อ่านจากหน้า "จัดการรายวิชา" ----------
+      function fillGroups(code, want) {
+        const gs = Round.groupsOf(code);
+        if (want && gs.indexOf(want) < 0) gs.push(want);   // รอบเดิมอาจใช้กลุ่มที่ปิดใช้ไปแล้ว
+        $("grp").innerHTML = gs.map(g => '<option value="' + g + '">' + g + '</option>').join("");
+        if (want) $("grp").value = want;
+      }
+      function applyRoom() {                                // เลือกห้องตามที่ตั้งไว้ในรายวิชา
+        const c = Round.findCourse($("course").value, $("grp").value);
+        if (c && Array.from($("room").options).some(o => o.value === c.room)) $("room").value = c.room;
+        showCenter();
+      }
+      function buildCourses(wantCode, wantGroup) {
+        const seen = {}, list = Round.courseList().filter(c => !seen[c.code] && (seen[c.code] = 1));
+        const esc = t => String(t).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+        let html = list.map(c => '<option value="' + esc(c.code) + '">' + esc(c.code) + " • " + esc(c.name) + "</option>").join("");
+        if (wantCode && !seen[wantCode]) html += '<option value="' + esc(wantCode) + '">' + esc(wantCode) + " • " + esc((Round.COURSES[wantCode] || { name: wantCode }).name) + " (ปิดใช้แล้ว)</option>";
+        $("course").innerHTML = html || '<option value="">— ยังไม่มีรายวิชาที่เปิดใช้ —</option>';
+        if (wantCode) $("course").value = wantCode;
+        fillGroups($("course").value, wantGroup);
+      }
+      $("course").addEventListener("change", () => { fillGroups($("course").value); applyRoom(); });
+      $("grp").addEventListener("change", applyRoom);
+
       function fillForm() {
         const r = Round.current();
+        buildCourses(r && r.course, r && r.group);
         if (r) {
-          $("course").value = r.course; $("grp").value = r.group; $("room").value = r.room; $("rad").value = r.radius;
+          $("room").value = r.room; $("rad").value = r.radius;
           const o = new Date(r.open), e = new Date(r.end);
           $("date").value = toDate(o);
           setPick("h1", "m1", o.getHours() * 60 + o.getMinutes()); setPick("h2", "m2", e.getHours() * 60 + e.getMinutes());
@@ -150,6 +175,7 @@
           const e = Math.min(s + 30, MAX_M);
           $("date").value = toDate(n); setPick("h1", "m1", s); setPick("h2", "m2", e);
           $("late").value = (e - s) > 10 ? "10" : "none";
+          applyRoom();
         }
         showCenter();
       }
@@ -182,6 +208,7 @@
         ev.preventDefault(); err("");
         try {
           const d = $("date").value, rad = parseInt($("rad").value, 10);
+          if (!$("course").value || !$("grp").value) return err("ยังไม่มีรายวิชาที่เปิดใช้ กรุณาเพิ่มรายวิชาที่หน้า \"จัดการรายวิชา\" ก่อน");
           if (!d) return err("กรุณาเลือกวันที่");
           const at = total => new Date(d + "T" + pad(Math.floor(total / 60)) + ":" + pad(total % 60) + ":00").getTime();
           const s = getPick("h1", "m1"), e = getPick("h2", "m2");
@@ -231,7 +258,7 @@
           $("cnt").textContent = "0 / 0 คน"; $("cntSub").innerHTML = "เช็กชื่อแล้ว<br>รออีก 0 คน"; $("closeBtn").disabled = true;
           return;
         }
-        const st = Round.status(r, now), c = Round.COURSES[r.course] || { name: r.course, cap: 0 };
+        const st = Round.status(r, now), c = { name: (Round.COURSES[r.course] || { name: r.course }).name, cap: Round.capOf(r.course, r.group) };
         $("liveTag").textContent = LABEL[st]; $("liveTag").classList.toggle("off", st !== "open");
         $("roundId").textContent = "รอบ " + r.id;
         $("cTitle").textContent = c.name;

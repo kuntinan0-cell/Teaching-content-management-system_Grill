@@ -124,7 +124,7 @@
     ];
     var LABEL = { open: "กำลังเปิดเช็กชื่อ", pending: "ยังไม่ถึงเวลาเปิด", ended: "หมดเวลาเช็กชื่อแล้ว", closed: "ปิดรอบเช็กชื่อแล้ว" };
     var ROWCLS = { open: "st st-open", pending: "st st-wait", ended: "st st-end", closed: "st st-end" };
-    var capOf = function (c) { return (Round.COURSES[c] || { cap: 0 }).cap; };
+    var capOf = function (c, g) { return Round.capOf(c, g); };
     var isToday = function (ts) { return new Date(ts).toDateString() === new Date().toDateString(); };
 
     function render() {
@@ -134,7 +134,7 @@
       var r = Round.current();
       var st = r ? Round.status(r, now) : null;
       var list = r ? Round.checkins(r.id) : [];
-      var cap = r ? capOf(r.course) : 0;
+      var cap = r ? capOf(r.course, r.group) : 0;
 
       // ----- การ์ดรอบที่เปิดอยู่ -----
       var badge = $("lBadge");
@@ -150,10 +150,10 @@
         $("lCount").textContent = "0 / 0 คน"; $("lBreak").textContent = "";
         $("lBtn").textContent = "+ สร้างรอบเช็กชื่อ";
       } else {
-        var sc = SCHEDULE.filter(function (x) { return x.c === r.course; })[0];
+        var sc = Round.findCourse(r.course, r.group);
         var late = list.filter(function (x) { return x.status === "late"; }).length;
         $("lTitle").textContent = r.course + " • " + (Round.COURSES[r.course] || { name: r.course }).name;
-        $("lMeta").textContent = "กลุ่ม " + r.group + " • ห้อง " + r.room + (sc ? " • " + sc.teacher : "") +
+        $("lMeta").textContent = "กลุ่ม " + r.group + " • ห้อง " + r.room + (sc && sc.teacher ? " • " + sc.teacher : "") +
           " • " + (isToday(r.open) ? "" : Round.thDate(r.open) + " ") + Round.hhmm(r.open) + "–" + Round.hhmm(r.end) + " น.";
         $("lCount").textContent = list.length + " / " + cap + " คน";
         $("lBreak").innerHTML = "ตรงเวลา " + (list.length - late) + " • สาย " + late + "<br>ยังไม่เช็กชื่อ " + Math.max(0, cap - list.length) + " คน";
@@ -167,7 +167,7 @@
         var mine = r && isToday(r.open) && r.course === x.c && r.group === x.g;
         var count = mine ? list.length : "—", cls = mine ? ROWCLS[st] : "st st-wait", txt = mine ? LABEL[st] : "ยังไม่เปิด";
         html += "<tr><td>" + x.c + " • " + x.name + " / " + x.g + "</td><td>" + x.from + "–" + x.to + "</td><td>" + x.room +
-          "</td><td>" + count + " / " + capOf(x.c) + "</td><td class=\"" + cls + "\">" + txt + "</td></tr>";
+          "</td><td>" + count + " / " + capOf(x.c, x.g) + "</td><td class=\"" + cls + "\">" + txt + "</td></tr>";
       });
       $("rows").innerHTML = html;
     }

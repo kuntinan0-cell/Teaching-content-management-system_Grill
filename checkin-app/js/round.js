@@ -3,12 +3,38 @@
    ข้อมูลที่จำเป็นต่อการตรวจ (รอบ ห้อง พิกัด รัศมี เวลา) ฝังอยู่ใน QR เอง
    จึงสแกนข้ามเครื่องได้ แต่การ "ปิดรอบ/ยกเลิก QR เดิม" มีผลเฉพาะเบราว์เซอร์เดียวกัน */
 (function (w) {
-  var COURSES = {
-    UX201: { name: "การออกแบบประสบการณ์ผู้ใช้งาน", cap: 40 },
-    CS204: { name: "การเขียนโปรแกรมบนเว็บ", cap: 38 },
-    DB201: { name: "ระบบฐานข้อมูล", cap: 42 },
-    GE101: { name: "ภาษาอังกฤษเพื่อการสื่อสาร", cap: 45 }
-  };
+  // รายวิชา: อ่านจากหน้า "จัดการรายวิชา" (localStorage คีย์ courses) ถ้ายังไม่เคยเปิดหน้านั้นจะใช้รายการตั้งต้นนี้
+  var TERM = "2/2569";   // ภาคเรียนปัจจุบัน
+  var DEFAULT_LIST = [
+    { id: "s1", code: "UX201", name: "การออกแบบประสบการณ์ผู้ใช้งาน", credit: 3, group: "01", cap: 40, teacher: "อ. พิมพ์ชนก วัฒนกุล", room: "A-402", term: "2/2569", active: true },
+    { id: "s2", code: "CS204", name: "การเขียนโปรแกรมบนเว็บ", credit: 3, group: "01", cap: 38, teacher: "อ. ทิติพงษ์ ธนากุล", room: "B-305", term: "2/2569", active: true },
+    { id: "s3", code: "DB201", name: "ระบบฐานข้อมูล", credit: 3, group: "02", cap: 42, teacher: "อ. ศิริพร ศักดิ์เสน", room: "A-403", term: "2/2569", active: true },
+    { id: "s4", code: "GE101", name: "ภาษาอังกฤษเพื่อการสื่อสาร", credit: 3, group: "01", cap: 45, teacher: "อ. อรพรรณ ศิริเมฆ", room: "C-201", term: "2/2569", active: true }
+  ];
+  function courseRows() { var v = read("courses", null); return Array.isArray(v) ? v : DEFAULT_LIST; }
+  // รายวิชา (ทุกกลุ่ม) ที่เปิดใช้ในภาคเรียนปัจจุบัน เรียงตามรหัสและกลุ่ม
+  function courseList() {
+    return courseRows().filter(function (c) { return c.active !== false && c.term === TERM; })
+      .sort(function (a, b) { return (a.code + a.group).localeCompare(b.code + b.group); });
+  }
+  // แผนที่ รหัสวิชา → { name, cap, teacher } ใช้หาชื่อวิชา (รวมวิชาที่ปิดใช้แล้ว เพื่อให้ประวัติเก่ายังแสดงชื่อได้)
+  function allCourses() {
+    var m = {};
+    DEFAULT_LIST.concat(courseRows()).forEach(function (c) { m[c.code] = { name: c.name, cap: c.cap, teacher: c.teacher }; });
+    return m;
+  }
+  function findCourse(code, group) {
+    var rows = courseRows().filter(function (c) { return c.code === code; });
+    var best = rows.filter(function (c) { return c.group === group && c.term === TERM; })[0] ||
+      rows.filter(function (c) { return c.group === group; })[0] || rows[0];
+    return best || null;
+  }
+  function capOf(code, group) { var c = findCourse(code, group); return c ? (+c.cap || 0) : 0; }
+  function groupsOf(code) {
+    var g = [];
+    courseList().forEach(function (c) { if (c.code === code && g.indexOf(c.group) < 0) g.push(c.group); });
+    return g;
+  }
   var ROOMS = { "A-402": "อาคาร A ชั้น 4", "A-403": "อาคาร A ชั้น 4", "B-305": "อาคาร B ชั้น 3", "C-201": "อาคาร C ชั้น 2" };
   // พิกัดเริ่มต้นของห้อง = วิทยาลัยเทคนิคลำปาง (ปรับเป็นพิกัดห้องจริงได้ในหน้า qr.html)
   var CENTER = { lat: 18.289427, lng: 99.482750 };
@@ -66,8 +92,10 @@
   function clearCheckins() { try { localStorage.removeItem("checkins"); } catch (_) {} }
   function userName(email) { var a = read("accounts", {}); return a[email] && a[email].name ? a[email].name : email; }
 
-  w.Round = { COURSES: COURSES, ROOMS: ROOMS, CENTER: CENTER, thDate: thDate, hhmm: hhmm, hms: hms, tag: tag, dur: dur,
+  w.Round = { TERM: TERM, courseList: courseList, findCourse: findCourse, capOf: capOf, groupsOf: groupsOf, ROOMS: ROOMS, CENTER: CENTER, thDate: thDate, hhmm: hhmm, hms: hms, tag: tag, dur: dur,
     fmtDist: fmtDist, nonce: nonce, encode: encode, decode: decode, status: status, haversine: haversine,
     current: current, save: save, close: close, checkins: checkins, hasCheckin: hasCheckin, addCheckin: addCheckin,
     clearCheckins: clearCheckins, userName: userName };
+  // Round.COURSES[รหัส] = { name, cap, teacher } คำนวณใหม่ทุกครั้งที่เรียก จึงตามรายวิชาที่แก้ในหน้าจัดการรายวิชาเสมอ
+  Object.defineProperty(w.Round, "COURSES", { get: allCourses, enumerable: true });
 })(window);
