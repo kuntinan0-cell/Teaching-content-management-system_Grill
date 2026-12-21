@@ -36,7 +36,7 @@
     return g;
   }
   // พิกัดเริ่มต้นของห้อง = วิทยาลัยเทคนิคลำปาง (ปรับเป็นพิกัดห้องจริงได้ในหน้า qr.html)
-  var CENTER = { lat: 18.289427, lng: 99.482750 };
+  var CENTER = { lat: 18.289038, lng: 99.483453 };
   // ห้องเรียน: อ่านจากหน้า "จัดการห้องเรียน" (localStorage คีย์ rooms) ถ้ายังไม่เคยเปิดหน้านั้นจะใช้รายการตั้งต้นนี้
   var DEFAULT_ROOMS = [
     { id: "r1", name: "A-402", building: "อาคาร A", floor: 4, seats: 40, lat: CENTER.lat, lng: CENTER.lng, radius: 100, active: true },

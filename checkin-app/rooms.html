@@ -108,7 +108,7 @@
 
   <script>
   (function () {
-    var KEY = "rooms", PAGE = 5, DEF = { lat: 18.289427, lng: 99.482750 };
+    var KEY = "rooms", PAGE = 5, DEF = { lat: 18.289038, lng: 99.483453 };
     var $ = function (id) { return document.getElementById(id); };
     var esc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
     function seed(id, name, b, fl, seats) { return { id: id, name: name, building: b, floor: fl, seats: seats, lat: DEF.lat, lng: DEF.lng, radius: 100, active: true }; }
