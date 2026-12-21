@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/register.css">
 <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/auth.js"></script>
 </head>
 <body class="page-register page-auth auth-split">
   <aside class="auth-hero" aria-hidden="true">
@@ -100,7 +101,7 @@
     const err = document.getElementById("err");
     const show = (msg) => { err.textContent = msg; err.hidden = false; };
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       err.hidden = true;
 
@@ -121,7 +122,7 @@
       try {
         const accounts = JSON.parse(localStorage.getItem("accounts")) || {};
         if (accounts[email]) return show("อีเมลนี้ถูกใช้สมัครแล้ว กรุณาเข้าสู่ระบบ");
-        accounts[email] = { name, sid, email, password };
+        accounts[email] = { name, sid, email, hash: await Auth.hash(password) };
         localStorage.setItem("accounts", JSON.stringify(accounts));
       } catch (_) {
         return show("ไม่สามารถบันทึกบัญชีได้ กรุณาเปิดใช้งาน localStorage ในเบราว์เซอร์");

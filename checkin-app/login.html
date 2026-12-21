@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/responsive.css">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
 </head>
 <body class="page-login page-auth auth-split">
   <aside class="auth-hero" aria-hidden="true">
@@ -107,7 +108,7 @@
       n.hidden = false;
     }
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       err.hidden = true;
 
@@ -120,9 +121,13 @@
 
       const user = accounts[email];
       if (!user) return show("ไม่พบบัญชีนี้ กรุณาสมัครสมาชิกก่อน");
-      if (user.password !== password) return show("รหัสผ่านไม่ถูกต้อง");
+      if (!(await Auth.verify(user, password))) return show("รหัสผ่านไม่ถูกต้อง");
 
       if (user.status === "ถูกระงับ") return show("บัญชีนี้ถูกระงับ กรุณาติดต่อผู้ดูแลระบบ");
+      if (!user.hash) {
+        user.hash = await Auth.hash(password); delete user.password;
+        localStorage.setItem("accounts", JSON.stringify(accounts));
+      }
       try { sessionStorage.setItem("currentUser", email); } catch (_) {}
       location.href = "home.html";
     });

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เข้าสู่ระบบผู้ดูแล</title>
+<style>body{font-family:sans-serif;max-width:340px;margin:60px auto;padding:0 16px}input,button{display:block;width:100%;box-sizing:border-box;padding:12px;margin:10px 0;font:inherit}button{background:#00856f;color:#fff;border:0;border-radius:8px}</style>
+<script src="js/auth.js"></script>
+</head>
+<body>
+<h2 id="title">ผู้ดูแลระบบ / ผู้สอน</h2>
+<form id="f">
+  <input id="email" type="email" placeholder="อีเมล" required>
+  <input id="pw" type="password" placeholder="รหัสผ่าน (อย่างน้อย 8 ตัว)" minlength="8" required>
+  <button>เข้าสู่ระบบ</button>
+</form>
+<p id="msg"></p>
+<a href="login.html">← กลับหน้าเข้าเรียน</a>
+<script>
+  const $ = id => document.getElementById(id);
+  const read = () => JSON.parse(localStorage.getItem("accounts")) || {};
+  const setup = !Object.values(read()).some(u => u.role === "ผู้ดูแล" && u.status !== "ถูกระงับ");
+  if (setup) $("title").textContent = "สร้างบัญชีผู้ดูแลคนแรก";
+  $("f").onsubmit = async e => {
+    e.preventDefault();
+    const a = read(), email = $("email").value.trim().toLowerCase(), pw = $("pw").value;
+    if (setup) {
+      if (a[email]) return $("msg").textContent = "อีเมลนี้มีบัญชีอยู่แล้ว ใช้อีเมลอื่น";
+      a[email] = { email, sid: "ADMIN", name: "ผู้ดูแลระบบ", role: "ผู้ดูแล", status: "ใช้งานอยู่", hash: await Auth.hash(pw) };
+    } else {
+      const u = a[email];
+      if (!u || u.status === "ถูกระงับ" || !["ผู้ดูแล", "ผู้สอน"].includes(u.role) || !(await Auth.verify(u, pw))) return $("msg").textContent = "อีเมลหรือรหัสผ่านไม่ถูกต้อง หรือไม่มีสิทธิ์";
+      if (!u.hash) { u.hash = await Auth.hash(pw); delete u.password; }
+    }
+    localStorage.setItem("accounts", JSON.stringify(a));
+    sessionStorage.setItem("currentUser", email);
+    location.href = a[email].role === "ผู้สอน" ? "qr.html" : "admin.html";
+  };
+</script>
+</body>
+</html>

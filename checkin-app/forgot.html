@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/forgot.css">
 <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/auth.js"></script>
 </head>
 <body class="page-forgot page-auth">
   <main class="screen">
@@ -43,7 +44,7 @@
     const err = document.getElementById("err");
     const show = (msg) => { err.textContent = msg; err.hidden = false; };
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       err.hidden = true;
       const email = document.getElementById("email").value.trim().toLowerCase();
@@ -57,7 +58,8 @@
       try {
         const accounts = JSON.parse(localStorage.getItem("accounts")) || {};
         if (!accounts[email]) return show("ไม่พบบัญชีนี้ กรุณาตรวจสอบอีเมลหรือสมัครสมาชิก");
-        accounts[email].password = password;
+        if (accounts[email].role === "ผู้ดูแล" || accounts[email].role === "ผู้สอน") return show("บัญชีนี้ต้องให้ผู้ดูแลระบบรีเซ็ตรหัสผ่าน");
+        accounts[email].hash = await Auth.hash(password); delete accounts[email].password;
         localStorage.setItem("accounts", JSON.stringify(accounts));
       } catch (_) {
         return show("ไม่สามารถบันทึกรหัสผ่านได้ กรุณาเปิดใช้งาน localStorage ในเบราว์เซอร์");

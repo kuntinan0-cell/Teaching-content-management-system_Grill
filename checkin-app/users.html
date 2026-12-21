@@ -7,6 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/admin.css">
 <link rel="stylesheet" href="css/users.css">
+  <script src="js/auth.js"></script>
+  <script>Auth.guard(["ผู้ดูแล"]);</script>
 </head>
 <body>
   <div class="layout">
@@ -148,12 +150,15 @@
       render();
     }
 
+    const lastAdmin = a => { const x = Object.keys(a).filter(k => a[k].role === "ผู้ดูแล" && a[k].status !== OFF); return x.length === 1 && x[0] === sel; };
+
     $("form").onsubmit = e => {
       e.preventDefault();
       const a = read(), email = $("em").value.trim().toLowerCase(), sid = $("sid").value.trim(), name = $("nm").value.trim();
       if (!sid || !name || !email) return alert("กรุณากรอกข้อมูลให้ครบ");
       if (email !== sel && a[email]) return alert("อีเมลนี้มีผู้ใช้แล้ว");
       if (Object.keys(a).some(k => k !== sel && a[k].sid === sid)) return alert("รหัสประจำตัวนี้มีผู้ใช้แล้ว");
+      if (lastAdmin(a) && ($("role").value !== "ผู้ดูแล" || $("st").value === OFF)) return alert("ต้องมีผู้ดูแลอย่างน้อย 1 คน");
       const old = a[sel] || {};
       if (sel) delete a[sel];
       a[email] = Object.assign(old, { sid, name, email, major: $("major").value, role: $("role").value, status: $("st").value });
@@ -164,15 +169,16 @@
     };
     $("ban").onclick = () => {
       const a = read(), u = full(a[sel]);
+      if (lastAdmin(a)) return alert("ต้องมีผู้ดูแลอย่างน้อย 1 คน");
       u.status = u.status === OFF ? ON : OFF;
       if (!confirm("เปลี่ยนสถานะ " + u.name + " เป็น “" + u.status + "” ?")) return;
       a[sel] = u;
       if (write(a)) { $("filter").value = u.status; select(sel); }
     };
-    $("reset").onclick = () => {
+    $("reset").onclick = async () => {
       const a = read(), pw = Math.random().toString(36).slice(2, 10).padEnd(8, "0");
       if (!confirm("ตั้งรหัสผ่านชั่วคราวใหม่ให้ " + a[sel].name + " ?")) return;
-      a[sel].password = pw;
+      a[sel].hash = await Auth.hash(pw); delete a[sel].password;
       if (write(a)) alert("รหัสผ่านชั่วคราว: " + pw);
     };
     // CSV (UTF-8) คอลัมน์: รหัส,ชื่อ,อีเมล
