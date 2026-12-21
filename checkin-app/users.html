@@ -45,50 +45,26 @@
 
       <div class="toolbar2 four">
         <input class="input" id="q" type="search" placeholder="ค้นหาชื่อ รหัสนักศึกษา หรืออีเมล..." aria-label="ค้นหาผู้ใช้งาน">
-        <button class="btn btn-outline" type="button">นำเข้า CSV</button>
-        <button class="btn" type="button" onclick="document.getElementById('sid').focus()">+ เพิ่มผู้ใช้งาน</button>
+        <button class="btn btn-outline" type="button" id="imp">นำเข้า CSV</button><input type="file" id="csv" accept=".csv" hidden>
+        <button class="btn" type="button" id="add">+ เพิ่มผู้ใช้งาน</button>
       </div>
 
       <div class="tabs" role="tablist">
-        <button class="tab active" role="tab" aria-selected="true" type="button">นักศึกษา 248</button>
-        <button class="tab" role="tab" aria-selected="false" type="button">ผู้สอน 12</button>
-        <button class="tab" role="tab" aria-selected="false" type="button">ผู้ดูแล 2</button>
+        <button class="tab active" role="tab" type="button" data-role="นักศึกษา"></button>
+        <button class="tab" role="tab" type="button" data-role="ผู้สอน"></button>
+        <button class="tab" role="tab" type="button" data-role="ผู้ดูแล"></button>
       </div>
 
       <div class="split">
         <div>
           <section class="card list-card">
             <div class="lc-head">
-              <h2>นักศึกษาที่ใช้งานอยู่</h2>
-              <label class="status-filter">สถานะ: <select class="select-plain" aria-label="สถานะ"><option>ใช้งานอยู่</option><option>ถูกระงับ</option></select></label>
+              <h2 id="title"></h2>
+              <label class="status-filter">สถานะ: <select id="filter" class="select-plain" aria-label="สถานะ"><option>ใช้งานอยู่</option><option>ถูกระงับ</option></select></label>
             </div>
-            <ul class="users" id="list">
-            <li class="urow sel">
-              <div><h3>ณัฐวุฒิ ศรีสวัสดิ์</h3><p>67010001 • nattawut@university.ac.th</p></div>
-              <div class="acts"><span class="pill">ใช้งานอยู่</span><button class="edit" type="button">ดู / แก้ไข →</button></div>
-            </li>
-            <li class="urow">
-              <div><h3>ศิรพร ใจดี</h3><p>67010002 • siriporn@university.ac.th</p></div>
-              <div class="acts"><span class="pill">ใช้งานอยู่</span><button class="edit" type="button">ดู / แก้ไข →</button></div>
-            </li>
-            <li class="urow">
-              <div><h3>กิตติพงษ์ วงศ์สกุล</h3><p>67010003 • kittipong@university.ac.th</p></div>
-              <div class="acts"><span class="pill">ใช้งานอยู่</span><button class="edit" type="button">ดู / แก้ไข →</button></div>
-            </li>
-            <li class="urow">
-              <div><h3>พิมพ์ชนก แก้วใส</h3><p>67010004 • pimchanok@university.ac.th</p></div>
-              <div class="acts"><span class="pill">ใช้งานอยู่</span><button class="edit" type="button">ดู / แก้ไข →</button></div>
-            </li>
-            <li class="urow">
-              <div><h3>ธนพล รุ่งเรือง</h3><p>67010005 • thanapon@university.ac.th</p></div>
-              <div class="acts"><span class="pill">ใช้งานอยู่</span><button class="edit" type="button">ดู / แก้ไข →</button></div>
-            </li>
-            </ul>
+            <ul class="users" id="list"></ul>
             <p class="empty" id="empty" hidden>ไม่พบผู้ใช้งานที่ค้นหา</p>
-            <div class="pager">
-              <span>แสดง 1–5 จาก 248 คน</span>
-              <button type="button">หน้าถัดไป →</button>
-            </div>
+            <div class="pager"><span id="count"></span></div>
           </section>
           <aside class="notice">
             <b>ข้อมูลนักศึกษาและประวัติเชื่อมโยงกัน</b>
@@ -97,22 +73,21 @@
         </div>
 
         <section class="card form-card">
-          <h2>ข้อมูลนักศึกษา</h2>
-          <p class="hint">แก้ไขที่เลือก • 67010001</p>
-          <form onsubmit="event.preventDefault()">
-            <div class="f"><label for="sid">รหัสนักศึกษา *</label><input class="input" id="sid" type="text" inputmode="numeric" value="67010001" required></div>
-            <div class="f"><label for="nm">ชื่อ–นามสกุล *</label><input class="input" id="nm" type="text" value="ณัฐวุฒิ ศรีสวัสดิ์" required></div>
-            <div class="f"><label for="em">อีเมลมหาวิทยาลัย *</label><input class="input" id="em" type="email" value="nattawut@university.ac.th" required></div>
+          <h2>ข้อมูลผู้ใช้งาน</h2>
+          <p class="hint" id="mode"></p>
+          <form id="form">
+            <div class="f"><label for="sid">รหัสประจำตัว *</label><input class="input" id="sid" type="text" inputmode="numeric" required></div>
+            <div class="f"><label for="nm">ชื่อ–นามสกุล *</label><input class="input" id="nm" type="text" required></div>
+            <div class="f"><label for="em">อีเมลมหาวิทยาลัย *</label><input class="input" id="em" type="email" required></div>
             <div class="f"><label for="major">สาขาวิชา</label>
               <select class="select" id="major"><option>เทคโนโลยีสารสนเทศ</option><option>วิทยาการคอมพิวเตอร์</option><option>การออกแบบสื่อ</option></select></div>
             <div class="two">
               <div class="f"><label for="role">บทบาท *</label><select class="select" id="role"><option>นักศึกษา</option><option>ผู้สอน</option><option>ผู้ดูแล</option></select></div>
               <div class="f"><label for="st">สถานะบัญชี *</label><select class="select" id="st"><option>ใช้งานอยู่</option><option>ถูกระงับ</option></select></div>
             </div>
-            <p class="enrolled"><b>รายวิชาที่ลงทะเบียน 6 วิชา</b>UX201 • CS204 • DB201 และอีก 3 วิชา</p>
-            <button class="btn" type="submit">บันทึกข้อมูลนักศึกษา</button>
-            <button class="btn btn-ghost" type="button">รีเซ็ตรหัสผ่าน</button>
-            <button class="danger" type="button">ระงับบัญชีผู้ใช้งาน</button>
+            <button class="btn" type="submit">บันทึกข้อมูล</button>
+            <button class="btn btn-ghost" type="button" id="reset">รีเซ็ตรหัสผ่าน</button>
+            <button class="danger" type="button" id="ban">ระงับบัญชีผู้ใช้งาน</button>
           </form>
         </section>
       </div>
@@ -120,21 +95,105 @@
   </div>
 
   <script>
-    // ค้นหาผู้ใช้งาน
-    const q = document.getElementById("q");
-    const rows = [...document.querySelectorAll("#list .urow")];
-    const empty = document.getElementById("empty");
-    q.addEventListener("input", () => {
-      const t = q.value.trim().toLowerCase();
-      let n = 0;
-      rows.forEach(x => { const s = x.textContent.toLowerCase().includes(t); x.hidden = !s; if (s) n++; });
-      empty.hidden = n > 0;
-    });
-    // สลับแท็บ (แสดงผลเฉพาะสไตล์)
-    document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach(x => { x.classList.remove("active"); x.setAttribute("aria-selected", "false"); });
-      b.classList.add("active"); b.setAttribute("aria-selected", "true");
-    }));
+    // ผู้ใช้ทั้งหมดเก็บใน localStorage คีย์ accounts (ชุดเดียวกับหน้าสมัครและเข้าสู่ระบบ)
+    const $ = id => document.getElementById(id);
+    const read = () => { try { return JSON.parse(localStorage.getItem("accounts")) || {}; } catch (_) { return {}; } };
+    const write = a => { try { localStorage.setItem("accounts", JSON.stringify(a)); return true; } catch (_) { alert("บันทึกไม่ได้ กรุณาเปิดใช้งาน localStorage"); return false; } };
+    const ON = "ใช้งานอยู่", OFF = "ถูกระงับ";
+    const full = u => Object.assign({ role: "นักศึกษา", status: ON, major: "เทคโนโลยีสารสนเทศ" }, u);
+    let role = "นักศึกษา", sel = null;
+
+    // ใส่ข้อมูลตัวอย่างครั้งแรกครั้งเดียว
+    try {
+      if (!localStorage.getItem("usersSeeded")) {
+        const a = read();
+        [["67010001","ณัฐวุฒิ ศรีสวัสดิ์","nattawut"],["67010002","ศิรพร ใจดี","siriporn"],["67010003","กิตติพงษ์ วงศ์สกุล","kittipong"],["67010004","พิมพ์ชนก แก้วใส","pimchanok"],["67010005","ธนพล รุ่งเรือง","thanapon"]]
+          .forEach(([sid, name, m]) => { const email = m + "@university.ac.th"; a[email] = a[email] || { sid, name, email }; });
+        if (write(a)) localStorage.setItem("usersSeeded", "1");
+      }
+    } catch (_) {}
+
+    function render() {
+      const all = Object.values(read()).map(full), t = $("q").value.trim().toLowerCase(), st = $("filter").value;
+      document.querySelectorAll(".tab").forEach(b => {
+        b.classList.toggle("active", b.dataset.role === role);
+        b.setAttribute("aria-selected", b.dataset.role === role);
+        b.textContent = b.dataset.role + " " + all.filter(u => u.role === b.dataset.role).length;
+      });
+      const list = all.filter(u => u.role === role && u.status === st && (u.name + " " + u.sid + " " + u.email).toLowerCase().includes(t));
+      $("title").textContent = role + "ที่" + st;
+      $("count").textContent = "แสดง " + list.length + " คน";
+      $("empty").hidden = list.length > 0;
+      $("list").replaceChildren(...list.map(u => {
+        const li = document.createElement("li");
+        li.className = "urow" + (u.email === sel ? " sel" : "");
+        li.innerHTML = '<div><h3></h3><p></p></div><div class="acts"><span class="pill"></span><button class="edit" type="button">ดู / แก้ไข →</button></div>';
+        li.querySelector("h3").textContent = u.name;
+        li.querySelector("p").textContent = u.sid + " • " + u.email;
+        li.querySelector(".pill").textContent = u.status;
+        li.querySelector("button").onclick = () => select(u.email);
+        return li;
+      }));
+    }
+
+    function select(email) {
+      const a = read(), u = a[email] ? full(a[email]) : null;
+      sel = u ? email : null;
+      $("form").reset();
+      if (u) { $("sid").value = u.sid; $("nm").value = u.name; $("em").value = u.email; $("major").value = u.major; $("role").value = u.role; $("st").value = u.status; }
+      else $("role").value = role;
+      $("mode").textContent = u ? "แก้ไขที่เลือก • " + u.sid : "เพิ่มผู้ใช้ใหม่";
+      $("reset").hidden = $("ban").hidden = !u;
+      $("ban").textContent = u && u.status === OFF ? "เปิดใช้งานบัญชีอีกครั้ง" : "ระงับบัญชีผู้ใช้งาน";
+      render();
+    }
+
+    $("form").onsubmit = e => {
+      e.preventDefault();
+      const a = read(), email = $("em").value.trim().toLowerCase(), sid = $("sid").value.trim(), name = $("nm").value.trim();
+      if (!sid || !name || !email) return alert("กรุณากรอกข้อมูลให้ครบ");
+      if (email !== sel && a[email]) return alert("อีเมลนี้มีผู้ใช้แล้ว");
+      if (Object.keys(a).some(k => k !== sel && a[k].sid === sid)) return alert("รหัสประจำตัวนี้มีผู้ใช้แล้ว");
+      const old = a[sel] || {};
+      if (sel) delete a[sel];
+      a[email] = Object.assign(old, { sid, name, email, major: $("major").value, role: $("role").value, status: $("st").value });
+      if (!write(a)) return;
+      role = a[email].role; $("filter").value = a[email].status; $("q").value = "";
+      select(email);
+      alert("บันทึกแล้ว");
+    };
+    $("ban").onclick = () => {
+      const a = read(), u = full(a[sel]);
+      u.status = u.status === OFF ? ON : OFF;
+      if (!confirm("เปลี่ยนสถานะ " + u.name + " เป็น “" + u.status + "” ?")) return;
+      a[sel] = u;
+      if (write(a)) { $("filter").value = u.status; select(sel); }
+    };
+    $("reset").onclick = () => {
+      const a = read(), pw = Math.random().toString(36).slice(2, 10).padEnd(8, "0");
+      if (!confirm("ตั้งรหัสผ่านชั่วคราวใหม่ให้ " + a[sel].name + " ?")) return;
+      a[sel].password = pw;
+      if (write(a)) alert("รหัสผ่านชั่วคราว: " + pw);
+    };
+    // CSV (UTF-8) คอลัมน์: รหัส,ชื่อ,อีเมล
+    $("imp").onclick = () => $("csv").click();
+    $("csv").onchange = async () => {
+      const file = $("csv").files[0];
+      if (!file) return;
+      const a = read(); let ok = 0, skip = 0;
+      (await file.text()).replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim()).forEach(l => {
+        const [sid, name, em] = l.split(",").map(x => x.trim().replace(/^"|"$/g, ""));
+        const email = (em || "").toLowerCase();
+        if (!sid || !name || !email.includes("@") || a[email] || Object.values(a).some(u => u.sid === sid)) return skip++;
+        a[email] = { sid, name, email, role: "นักศึกษา", status: ON }; ok++;
+      });
+      if (write(a)) alert("นำเข้า " + ok + " คน, ข้าม " + skip + " แถว");
+      $("csv").value = ""; render();
+    };
+    $("add").onclick = () => { select(null); $("sid").focus(); };
+    $("q").oninput = $("filter").onchange = render;
+    document.querySelectorAll(".tab").forEach(b => b.onclick = () => { role = b.dataset.role; render(); });
+    select(Object.keys(read()).find(k => full(read()[k]).role === role) || null);
   </script>
 </body>
 </html>

@@ -122,6 +122,7 @@
       if (!user) return show("ไม่พบบัญชีนี้ กรุณาสมัครสมาชิกก่อน");
       if (user.password !== password) return show("รหัสผ่านไม่ถูกต้อง");
 
+      if (user.status === "ถูกระงับ") return show("บัญชีนี้ถูกระงับ กรุณาติดต่อผู้ดูแลระบบ");
       try { sessionStorage.setItem("currentUser", email); } catch (_) {}
       location.href = "home.html";
     });
